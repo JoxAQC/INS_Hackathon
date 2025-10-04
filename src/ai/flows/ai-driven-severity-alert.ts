@@ -14,7 +14,7 @@ import {z} from 'genkit';
 const AnalyzeTranscriptionInputSchema = z.object({
   transcription: z
     .string()
-    .describe('The transcription of the voice input about the dengue case.'),
+    .describe('La transcripción de la entrada de voz sobre el caso de dengue.'),
 });
 export type AnalyzeTranscriptionInput = z.infer<typeof AnalyzeTranscriptionInputSchema>;
 
@@ -22,11 +22,11 @@ const AnalyzeTranscriptionOutputSchema = z.object({
   isSevere: z
     .boolean()
     .describe(
-      'Whether or not the transcription indicates a severe dengue case based on keywords.'
+      'Indica si la transcripción sugiere un caso grave de dengue basado en palabras clave.'
     ),
   alertMessage: z
     .string()
-    .describe('A message indicating the severity and potential symptoms found.'),
+    .describe('Un mensaje que indica la gravedad y los posibles síntomas encontrados.'),
 });
 export type AnalyzeTranscriptionOutput = z.infer<typeof AnalyzeTranscriptionOutputSchema>;
 
@@ -40,12 +40,13 @@ const prompt = ai.definePrompt({
   name: 'analyzeTranscriptionForSeverityPrompt',
   input: {schema: AnalyzeTranscriptionInputSchema},
   output: {schema: AnalyzeTranscriptionOutputSchema},
-  prompt: `You are an AI assistant that analyzes transcriptions of patient descriptions for signs of severe Dengue fever. 
+  prompt: `Eres un asistente de IA que analiza transcripciones de descripciones de pacientes para detectar signos de Dengue grave.
 
-  Based on the transcription, determine if the case is severe.  Pay close attention to keywords such as "bleeding", "abdominal pain", "vomiting", "restlessness", "lethargy", "plasma leakage", or other signs of organ damage or failure.  Set isSevere to true if severe symptoms are present; otherwise, set it to false.
-  If the case is severe, provide a detailed alertMessage summarizing the concerning symptoms found in the transcription.  If not severe, indicate that no immediate concerns were detected.
+  Basado en la transcripción, determina si el caso es grave. Presta mucha atención a palabras clave como "sangrado", "dolor abdominal", "vómitos", "inquietud", "letargo", "fuga de plasma" u otros signos de daño o fallo orgánico. Establece isSevere en true si hay síntomas graves; de lo contrario, establécelo en false.
+  Si el caso es grave, proporciona un alertMessage detallado que resuma los síntomas preocupantes encontrados en la transcripción. Si no es grave, indica que no se detectaron preocupaciones inmediatas.
+  Toda la respuesta debe ser en español.
 
-  Transcription: {{{transcription}}}
+  Transcripción: {{{transcription}}}
   `,
 });
 

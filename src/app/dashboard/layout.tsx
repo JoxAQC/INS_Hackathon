@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Activity, CaseSensitive, History, LayoutGrid, Mic } from 'lucide-react';
+import { History, Mic } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -21,8 +21,8 @@ import { UserNav } from '@/components/user-nav';
 import DengueLogo from '@/components/dengue-logo';
 
 const navItems = [
-  { href: '/dashboard', icon: Mic, label: 'New Case' },
-  { href: '/dashboard/cases', icon: History, label: 'Case History' },
+  { href: '/dashboard', icon: Mic, label: 'Nuevo Caso' },
+  { href: '/dashboard/cases', icon: History, label: 'Historial de Casos' },
 ];
 
 export default function DashboardLayout({

@@ -21,9 +21,9 @@ export default function LoginPage() {
           <div className="inline-block rounded-full bg-primary/10 p-4">
             <DengueLogo className="mx-auto h-12 w-12 text-primary" />
           </div>
-          <CardTitle className="text-2xl font-bold">Dengue Notifier</CardTitle>
+          <CardTitle className="text-2xl font-bold">Notificador de Dengue</CardTitle>
           <CardDescription>
-            Enter your credentials to access the dashboard
+            Ingresa tus credenciales para acceder al panel de control
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -33,17 +33,17 @@ export default function LoginPage() {
               <Input
                 id="dni"
                 type="text"
-                placeholder="Your ID or username"
+                placeholder="Tu DNI o nombre de usuario"
                 required
-                defaultValue="health-worker"
+                defaultValue="personal-de-salud"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">Contraseña</Label>
               <Input id="password" type="password" required defaultValue="password123" />
             </div>
             <Link href="/dashboard" className="block w-full">
-              <Button className="w-full bg-blue-500 hover:bg-blue-600 text-white">Login</Button>
+              <Button className="w-full bg-blue-500 hover:bg-blue-600 text-white">Iniciar Sesión</Button>
             </Link>
           </div>
         </CardContent>

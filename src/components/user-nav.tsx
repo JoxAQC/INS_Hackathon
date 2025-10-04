@@ -20,32 +20,32 @@ export function UserNav() {
         <Button variant="ghost" className="relative h-8 w-8 rounded-full">
           <Avatar className="h-9 w-9">
             <AvatarImage src="https://i.pravatar.cc/150?u=a042581f4e29026704d" alt="@shadcn" />
-            <AvatarFallback>HW</AvatarFallback>
+            <AvatarFallback>PS</AvatarFallback>
           </Avatar>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56" align="end" forceMount>
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">Health Worker</p>
+            <p className="text-sm font-medium leading-none">Personal de Salud</p>
             <p className="text-xs leading-none text-muted-foreground">
-              worker@health.gov
+              personal@salud.gob
             </p>
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
           <DropdownMenuItem>
-            Profile
+            Perfil
           </DropdownMenuItem>
           <DropdownMenuItem>
-            Settings
+            Configuración
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <Link href="/">
           <DropdownMenuItem>
-            Log out
+            Cerrar Sesión
           </DropdownMenuItem>
         </Link>
       </DropdownMenuContent>

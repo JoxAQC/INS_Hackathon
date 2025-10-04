@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import { format } from 'date-fns';
+import { es } from 'date-fns/locale';
 import { MOCK_CASES } from '@/lib/data';
 import type { DengueCase, CaseSeverity } from '@/lib/types';
 import { Button } from '@/components/ui/button';
@@ -12,7 +13,7 @@ import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { User, Calendar, Stethoscope, FlaskConical, AlertTriangle, Search } from 'lucide-react';
+import { User, Calendar, Stethoscope, FlaskConical, AlertTriangle, Search, FileText } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
 export default function CasesPage() {
@@ -52,25 +53,35 @@ export default function CasesPage() {
 
   const getBadgeVariant = (severity: DengueCase['severity']) => {
     switch (severity) {
-      case 'Severe': return 'destructive';
-      case 'Non-severe': return 'secondary';
-      case 'Pending': return 'outline';
+      case 'Grave': return 'destructive';
+      case 'No Grave': return 'secondary';
+      case 'Pendiente': return 'outline';
       default: return 'default';
     }
   };
+  
+  const getSeverityIcon = (severity: DengueCase['severity']) => {
+    switch (severity) {
+      case 'Grave': return <AlertTriangle className="h-5 w-5 text-destructive" />;
+      case 'No Grave': return <Stethoscope className="h-5 w-5 text-green-500" />;
+      case 'Pendiente': return <FlaskConical className="h-5 w-5 text-muted-foreground" />;
+      default: return null;
+    }
+  }
+
 
   return (
     <div className="flex flex-col h-full">
       <header className="mb-6">
-        <h1 className="text-3xl font-bold tracking-tight">Case History</h1>
-        <p className="text-muted-foreground">Review, manage, and update Dengue case records.</p>
+        <h1 className="text-3xl font-bold tracking-tight">Historial de Casos</h1>
+        <p className="text-muted-foreground">Revisa, gestiona y actualiza los registros de casos de Dengue.</p>
       </header>
       
       <div className="flex flex-col sm:flex-row gap-4 mb-6">
         <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
-                placeholder="Search by name, DNI, or keywords..."
+                placeholder="Buscar por nombre, DNI, o palabras clave..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-10"
@@ -81,13 +92,13 @@ export default function CasesPage() {
           onValueChange={(value) => setFilterSeverity(value as CaseSeverity | 'all')}
         >
           <SelectTrigger className="w-full sm:w-[180px]">
-            <SelectValue placeholder="Filter by severity" />
+            <SelectValue placeholder="Filtrar por severidad" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All Severities</SelectItem>
-            <SelectItem value="Severe">Severe</SelectItem>
-            <SelectItem value="Non-severe">Non-severe</SelectItem>
-            <SelectItem value="Pending">Pending</SelectItem>
+            <SelectItem value="all">Todas las Severidades</SelectItem>
+            <SelectItem value="Grave">Grave</SelectItem>
+            <SelectItem value="No Grave">No Grave</SelectItem>
+            <SelectItem value="Pendiente">Pendiente</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -95,27 +106,35 @@ export default function CasesPage() {
       <ScrollArea className="flex-1 -mx-4">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 px-4">
             {filteredCases.map((dcase) => (
-            <Card key={dcase.id} className="flex flex-col">
+            <Card key={dcase.id} className={`flex flex-col border-l-4 ${dcase.severity === 'Grave' ? 'border-destructive' : 'border-transparent'}`}>
                 <CardHeader>
                 <div className="flex justify-between items-start">
-                    <CardTitle className="text-lg">{dcase.patientName === "Unknown" ? `Case #${dcase.id.slice(0,4)}` : dcase.patientName}</CardTitle>
-                    <Badge variant={getBadgeVariant(dcase.severity)}>{dcase.severity}</Badge>
+                    <CardTitle className="text-lg flex items-center gap-2">
+                      <User className="h-5 w-5 text-muted-foreground" /> 
+                      {dcase.patientName === "Desconocido" ? `Caso #${dcase.id.slice(0,4)}` : dcase.patientName}
+                    </CardTitle>
+                    {getSeverityIcon(dcase.severity)}
                 </div>
-                <CardDescription>DNI: {dcase.dni} | Age: {dcase.age}</CardDescription>
+                <CardDescription>DNI: {dcase.dni} | Edad: {dcase.age}</CardDescription>
                 </CardHeader>
-                <CardContent className="flex-1">
-                <p className="text-sm text-muted-foreground line-clamp-3">{dcase.transcription}</p>
+                <CardContent className="flex-1 space-y-2">
+                  <p className="text-sm text-muted-foreground line-clamp-3">{dcase.transcription}</p>
+                  <Badge variant={getBadgeVariant(dcase.severity)}>{dcase.severity}</Badge>
                 </CardContent>
-                <CardFooter className="flex justify-between items-center">
-                    <p className="text-xs text-muted-foreground">{format(new Date(dcase.date), "PPP")}</p>
-                    <Button variant="outline" size="sm" onClick={() => openDialog(dcase)}>View Details</Button>
+                <CardFooter className="flex justify-between items-center text-xs text-muted-foreground">
+                    <div className='flex items-center gap-1'>
+                      <Calendar className="h-4 w-4" />
+                      <span>{format(new Date(dcase.date), "PPP", { locale: es })}</span>
+                    </div>
+                    <Button variant="outline" size="sm" onClick={() => openDialog(dcase)}>Ver Detalles</Button>
                 </CardFooter>
             </Card>
             ))}
         </div>
         {filteredCases.length === 0 && (
           <div className="text-center py-12 text-muted-foreground">
-              <p>No cases found matching your criteria.</p>
+              <FileText className="h-12 w-12 mx-auto mb-2" />
+              <p>No se encontraron casos que coincidan con tus criterios.</p>
           </div>
         )}
       </ScrollArea>
@@ -124,12 +143,12 @@ export default function CasesPage() {
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogContent className="sm:max-w-[600px]">
             <DialogHeader>
-              <DialogTitle>Case Details: {selectedCase.patientName}</DialogTitle>
-              <DialogDescription>Review and update case information. Click save when you're done.</DialogDescription>
+              <DialogTitle>Detalles del Caso: {selectedCase.patientName}</DialogTitle>
+              <DialogDescription>Revisa y actualiza la información del caso. Haz clic en guardar cuando hayas terminado.</DialogDescription>
             </DialogHeader>
             <div className="grid gap-4 py-4">
               <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="patient-name" className="text-right">Patient Name</Label>
+                <Label htmlFor="patient-name" className="text-right">Nombre del Paciente</Label>
                 <Input id="patient-name" value={selectedCase.patientName} onChange={(e) => setSelectedCase({...selectedCase, patientName: e.target.value})} className="col-span-3" />
               </div>
               <div className="grid grid-cols-4 items-center gap-4">
@@ -137,32 +156,32 @@ export default function CasesPage() {
                 <Input id="dni" value={selectedCase.dni} onChange={(e) => setSelectedCase({...selectedCase, dni: e.target.value})} className="col-span-3" />
               </div>
               <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="transcription" className="text-right">Transcription</Label>
+                <Label htmlFor="transcription" className="text-right">Transcripción</Label>
                 <Textarea id="transcription" value={selectedCase.transcription} readOnly className="col-span-3 h-24" />
               </div>
                <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="netlab-result" className="text-right">NETLAB Result</Label>
+                <Label htmlFor="netlab-result" className="text-right">Resultado NETLAB</Label>
                 <Input id="netlab-result" value={selectedCase.netlabResult || ''} onChange={(e) => setSelectedCase({...selectedCase, netlabResult: e.target.value})} className="col-span-3" />
               </div>
               <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="severity" className="text-right">Severity</Label>
+                <Label htmlFor="severity" className="text-right">Severidad</Label>
                 <Select
                     value={selectedCase.severity}
                     onValueChange={(value) => setSelectedCase({...selectedCase, severity: value as CaseSeverity})}
                 >
                     <SelectTrigger className="col-span-3">
-                        <SelectValue placeholder="Select severity" />
+                        <SelectValue placeholder="Seleccionar severidad" />
                     </SelectTrigger>
                     <SelectContent>
-                        <SelectItem value="Severe">Severe</SelectItem>
-                        <SelectItem value="Non-severe">Non-severe</SelectItem>
-                        <SelectItem value="Pending">Pending</SelectItem>
+                        <SelectItem value="Grave">Grave</SelectItem>
+                        <SelectItem value="No Grave">No Grave</SelectItem>
+                        <SelectItem value="Pendiente">Pendiente</SelectItem>
                     </SelectContent>
                 </Select>
               </div>
             </div>
             <DialogFooter>
-              <Button type="button" onClick={handleUpdateCase} className="bg-blue-500 hover:bg-blue-600 text-white">Save changes</Button>
+              <Button type="button" onClick={handleUpdateCase} className="bg-blue-500 hover:bg-blue-600 text-white">Guardar cambios</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>

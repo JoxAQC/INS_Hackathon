@@ -38,12 +38,17 @@ export default function VoiceRecorder({ onNewCase }: VoiceRecorderProps) {
     setTranscription('');
 
     if (!SpeechRecognition) {
-      setError('Speech recognition is not supported in this browser.');
+      setError('El reconocimiento de voz no es compatible con este navegador.');
       return;
     }
 
+    // Set recognition language to Spanish
+    if (recognitionRef.current) {
+        recognitionRef.current.lang = 'es-ES';
+    }
+
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      setError('Media devices API not supported in this browser.');
+      setError('La API de dispositivos multimedia no es compatible con este navegador.');
       return;
     }
     
@@ -62,6 +67,7 @@ export default function VoiceRecorder({ onNewCase }: VoiceRecorderProps) {
 
       // SpeechRecognition for live transcription
       recognitionRef.current = new SpeechRecognition();
+      recognitionRef.current.lang = 'es-ES';
       recognitionRef.current.continuous = true;
       recognitionRef.current.interimResults = true;
       recognitionRef.current.onresult = (event) => {
@@ -79,8 +85,8 @@ export default function VoiceRecorder({ onNewCase }: VoiceRecorderProps) {
       recognitionRef.current.start();
 
     } catch (err) {
-      console.error('Error accessing microphone:', err);
-      setError('Microphone access denied. Please allow access in your browser settings.');
+      console.error('Error al acceder al micrófono:', err);
+      setError('Acceso al micrófono denegado. Por favor, permite el acceso en la configuración de tu navegador.');
       setIsRecording(false);
     }
   };
@@ -101,7 +107,7 @@ export default function VoiceRecorder({ onNewCase }: VoiceRecorderProps) {
   const handleProcessAudio = useCallback(async () => {
     if (audioChunksRef.current.length === 0) {
       setIsProcessing(false);
-      setError('No audio was recorded.');
+      setError('No se grabó audio.');
       return;
     }
 
@@ -118,7 +124,7 @@ export default function VoiceRecorder({ onNewCase }: VoiceRecorderProps) {
         
         if (finalTranscription.trim().length === 0) {
           setIsProcessing(false);
-          setError("Could not understand audio. Please try again.");
+          setError("No se pudo entender el audio. Por favor, inténtalo de nuevo.");
           return;
         }
 
@@ -126,11 +132,11 @@ export default function VoiceRecorder({ onNewCase }: VoiceRecorderProps) {
 
         const newCase: DengueCase = {
           id: new Date().toISOString(),
-          patientName: 'Unknown',
+          patientName: 'Desconocido',
           dni: 'N/A',
           date: new Date().toISOString(),
           symptoms: analysisOutput.alertMessage,
-          severity: analysisOutput.isSevere ? 'Severe' : 'Non-severe',
+          severity: analysisOutput.isSevere ? 'Grave' : 'No Grave',
           transcription: finalTranscription,
           age: 0,
         };
@@ -139,18 +145,18 @@ export default function VoiceRecorder({ onNewCase }: VoiceRecorderProps) {
 
         toast({
           variant: analysisOutput.isSevere ? 'destructive' : 'default',
-          title: analysisOutput.isSevere ? 'Severe Case Alert!' : 'Case Logged',
+          title: analysisOutput.isSevere ? '¡Alerta de Caso Grave!' : 'Caso Registrado',
           description: analysisOutput.alertMessage,
           duration: analysisOutput.isSevere ? 9000 : 5000,
         });
 
       } catch (e) {
-        console.error('AI processing error:', e);
-        setError('An error occurred during AI processing.');
+        console.error('Error de procesamiento de IA:', e);
+        setError('Ocurrió un error durante el procesamiento de la IA.');
         toast({
           variant: 'destructive',
           title: 'Error',
-          description: 'Failed to process audio. Please try again.',
+          description: 'No se pudo procesar el audio. Por favor, inténtalo de nuevo.',
         });
       } finally {
         setIsProcessing(false);
@@ -161,8 +167,8 @@ export default function VoiceRecorder({ onNewCase }: VoiceRecorderProps) {
   return (
     <Card className="w-full max-w-2xl mx-auto">
       <CardHeader>
-        <CardTitle>New Dengue Case Entry</CardTitle>
-        <CardDescription>Press the microphone to start recording patient details.</CardDescription>
+        <CardTitle>Registro de Nuevo Caso de Dengue</CardTitle>
+        <CardDescription>Presiona el micrófono para comenzar a grabar los detalles del paciente.</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col items-center gap-6">
         <Button
@@ -179,15 +185,15 @@ export default function VoiceRecorder({ onNewCase }: VoiceRecorderProps) {
         {isProcessing && (
           <div className="flex items-center gap-2 text-muted-foreground">
             <Loader2 className="h-5 w-5 animate-spin" />
-            <span>Processing...</span>
+            <span>Procesando...</span>
           </div>
         )}
 
         <div className="w-full space-y-2">
-          <label htmlFor="transcription" className="font-medium">Transcription</label>
+          <label htmlFor="transcription" className="font-medium">Transcripción</label>
           <Textarea
             id="transcription"
-            placeholder={isRecording ? 'Listening...' : 'Awaiting voice input...'}
+            placeholder={isRecording ? 'Escuchando...' : 'Esperando entrada de voz...'}
             value={transcription}
             readOnly
             className="h-40 text-base"

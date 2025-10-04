@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { formatDistanceToNow } from 'date-fns';
+import { es } from 'date-fns/locale';
 import { MOCK_CASES } from '@/lib/data';
 import type { DengueCase } from '@/lib/types';
 import VoiceRecorder from '@/components/voice-recorder';
@@ -19,11 +20,11 @@ export default function DashboardPage() {
 
   const getBadgeVariant = (severity: DengueCase['severity']) => {
     switch (severity) {
-      case 'Severe':
+      case 'Grave':
         return 'destructive';
-      case 'Non-severe':
+      case 'No Grave':
         return 'secondary';
-      case 'Pending':
+      case 'Pendiente':
         return 'outline';
       default:
         return 'default';
@@ -38,8 +39,8 @@ export default function DashboardPage() {
       <div className="lg:col-span-1">
         <Card>
           <CardHeader>
-            <CardTitle>Recent Cases</CardTitle>
-            <CardDescription>A list of the most recently recorded cases.</CardDescription>
+            <CardTitle>Casos Recientes</CardTitle>
+            <CardDescription>Una lista de los casos registrados más recientemente.</CardDescription>
           </CardHeader>
           <CardContent>
             <ScrollArea className="h-[450px]">
@@ -47,10 +48,10 @@ export default function DashboardPage() {
                 {cases.slice(0, 5).map((dcase) => (
                   <div key={dcase.id} className="p-3 rounded-lg border bg-card flex justify-between items-start">
                     <div>
-                      <h4 className="font-semibold">{dcase.patientName === "Unknown" ? `Case #${dcase.id.slice(0,4)}` : dcase.patientName}</h4>
+                      <h4 className="font-semibold">{dcase.patientName === "Desconocido" ? `Caso #${dcase.id.slice(0,4)}` : dcase.patientName}</h4>
                       <p className="text-sm text-muted-foreground truncate max-w-xs">{dcase.transcription}</p>
                       <p className="text-xs text-muted-foreground mt-1">
-                        {formatDistanceToNow(new Date(dcase.date), { addSuffix: true })}
+                        {formatDistanceToNow(new Date(dcase.date), { addSuffix: true, locale: es })}
                       </p>
                     </div>
                     <Badge variant={getBadgeVariant(dcase.severity)} className="ml-2 whitespace-nowrap">

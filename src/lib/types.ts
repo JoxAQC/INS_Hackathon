@@ -1,4 +1,4 @@
-export type CaseSeverity = 'Non-severe' | 'Severe' | 'Pending';
+export type CaseSeverity = 'No Grave' | 'Grave' | 'Pendiente';
 
 export type DengueCase = {
   id: string;
