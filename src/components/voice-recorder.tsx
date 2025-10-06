@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 import { Mic, MicOff, AlertTriangle, Loader2, Save, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -13,8 +13,7 @@ import type { DengueCase, MedicalRecord } from '@/lib/types';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 const SpeechRecognition =
-  (typeof window !== 'undefined' && window.SpeechRecognition) ||
-  (typeof window !== 'undefined' && window.webkitSpeechRecognition);
+  (typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition));
 
 interface VoiceRecorderProps {
   onNewCase: (newCase: DengueCase) => void;
@@ -30,6 +29,7 @@ export default function VoiceRecorder({ onNewCase }: VoiceRecorderProps) {
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
+  const recognitionRef = useRef<SpeechRecognition | null>(null);
   const { toast } = useToast();
 
   const handleStartRecording = async () => {
@@ -53,24 +53,43 @@ export default function VoiceRecorder({ onNewCase }: VoiceRecorderProps) {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       setIsRecording(true);
 
+      // Setup MediaRecorder for audio capture
       mediaRecorderRef.current = new MediaRecorder(stream, { mimeType: 'audio/webm' });
       audioChunksRef.current = [];
       mediaRecorderRef.current.ondataavailable = (event) => {
         audioChunksRef.current.push(event.data);
       };
-      
       mediaRecorderRef.current.onstop = () => {
         setHasRecorded(true);
-        const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
-        const reader = new FileReader();
-        reader.readAsDataURL(audioBlob);
-        reader.onloadend = () => {
-          const finalTranscription = "El audio ha sido grabado. Haz clic en 'Procesar' para analizarlo.";
-          setTranscription(finalTranscription);
-        };
+      };
+      mediaRecorderRef.current.start();
+
+      // Setup SpeechRecognition for real-time transcription
+      recognitionRef.current = new SpeechRecognition();
+      recognitionRef.current.lang = 'es-ES';
+      recognitionRef.current.interimResults = true;
+      recognitionRef.current.continuous = true;
+
+      recognitionRef.current.onresult = (event) => {
+        let final_transcript = '';
+        let interim_transcript = '';
+
+        for (let i = event.resultIndex; i < event.results.length; ++i) {
+          if (event.results[i].isFinal) {
+            final_transcript += event.results[i][0].transcript;
+          } else {
+            interim_transcript += event.results[i][0].transcript;
+          }
+        }
+        setTranscription(final_transcript + interim_transcript);
       };
       
-      mediaRecorderRef.current.start();
+      recognitionRef.current.onerror = (event) => {
+        console.error('Error en reconocimiento de voz:', event.error);
+        setError(`Error en reconocimiento de voz: ${event.error}`);
+      };
+
+      recognitionRef.current.start();
 
     } catch (err) {
       console.error('Error al acceder al micrófono:', err);
@@ -81,14 +100,30 @@ export default function VoiceRecorder({ onNewCase }: VoiceRecorderProps) {
 
   const handleStopRecording = () => {
     if (!isRecording || !mediaRecorderRef.current) return;
-    mediaRecorderRef.current.stop();
+    
+    if (mediaRecorderRef.current.state === 'recording') {
+      mediaRecorderRef.current.stop();
+    }
+    if (recognitionRef.current) {
+      recognitionRef.current.stop();
+    }
+    
     setIsRecording(false);
   };
   
   const handleProcessAudio = useCallback(async () => {
     if (audioChunksRef.current.length === 0) {
-      setError('No se grabó audio.');
-      return;
+       // If there's transcription but no audio, use the transcription.
+      if (transcription) {
+        toast({
+          variant: "destructive",
+          title: "Advertencia de Audio",
+          description: "No se encontró el archivo de audio. Procesando solo con la transcripción de texto. Los resultados pueden ser menos precisos."
+        })
+      } else {
+        setError('No se grabó audio ni se transcribió texto.');
+        return;
+      }
     }
     
     setIsProcessing(true);
@@ -115,7 +150,10 @@ export default function VoiceRecorder({ onNewCase }: VoiceRecorderProps) {
         }
 
         setMedicalRecord(recordOutput.medicalRecord);
-        setTranscription(recordOutput.transcription || 'No se generó transcripción.');
+        // Use the more accurate transcription from the server if available
+        if (recordOutput.transcription) {
+          setTranscription(recordOutput.transcription);
+        }
 
       } catch (e) {
         console.error('Error de procesamiento de IA:', e);
@@ -129,7 +167,7 @@ export default function VoiceRecorder({ onNewCase }: VoiceRecorderProps) {
         setIsProcessing(false);
       }
     };
-  }, [toast]);
+  }, [toast, transcription]);
 
   const handleSaveRecord = () => {
     if (!medicalRecord) return;
@@ -162,6 +200,19 @@ export default function VoiceRecorder({ onNewCase }: VoiceRecorderProps) {
       setMedicalRecord({ ...medicalRecord, [field]: value });
     }
   };
+  
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      if (recognitionRef.current) {
+        recognitionRef.current.stop();
+      }
+      if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
+        mediaRecorderRef.current.stop();
+      }
+    };
+  }, []);
+
 
   return (
     <div className="space-y-6">
@@ -183,12 +234,13 @@ export default function VoiceRecorder({ onNewCase }: VoiceRecorderProps) {
           </Button>
 
           <div className="w-full space-y-2">
-            <Label htmlFor="transcription">Grabación</Label>
+            <Label htmlFor="transcription">Transcripción en Tiempo Real</Label>
             <Textarea
               id="transcription"
-              placeholder={isRecording ? 'Escuchando...' : 'La transcripción y los resultados aparecerán aquí.'}
+              placeholder={isRecording ? 'Escuchando...' : 'La transcripción aparecerá aquí.'}
               value={transcription}
-              readOnly
+              onChange={(e) => setTranscription(e.target.value)}
+              readOnly={isRecording}
               className="h-28 text-base bg-gray-50"
             />
           </div>
