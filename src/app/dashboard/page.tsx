@@ -8,7 +8,6 @@ import type { DengueCase } from '@/lib/types';
 import VoiceRecorder from '@/components/voice-recorder';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { cn } from '@/lib/utils';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
 export default function DashboardPage() {
@@ -32,11 +31,11 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
       <div className="lg:col-span-2">
         <VoiceRecorder onNewCase={handleNewCase} />
       </div>
-      <div className="lg:col-span-1">
+      <aside className="lg:col-span-1 lg:sticky lg:top-6">
         <Card>
           <CardHeader>
             <CardTitle>Casos Recientes</CardTitle>
@@ -63,7 +62,7 @@ export default function DashboardPage() {
             </ScrollArea>
           </CardContent>
         </Card>
-      </div>
+      </aside>
     </div>
   );
 }

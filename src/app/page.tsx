@@ -32,14 +32,9 @@ export default function LandingPage() {
           Tu herramienta inteligente para el monitoreo y reporte de casos de Dengue. Registra, analiza y actúa de forma rápida y eficiente.
         </p>
         <div className="flex flex-col gap-4 sm:flex-row">
-          <Link href="/dashboard">
+          <Link href="/login">
             <Button size="lg" className="w-full bg-blue-600 hover:bg-blue-700 text-white sm:w-auto">
               Empezar
-            </Button>
-          </Link>
-          <Link href="/login">
-            <Button size="lg" variant="outline" className="w-full border-white text-white hover:bg-white hover:text-black sm:w-auto">
-              Iniciar Sesión
             </Button>
           </Link>
         </div>

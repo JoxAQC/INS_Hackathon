@@ -1,17 +1,17 @@
 'use client';
 
-import { useState, useRef, useEffect, useCallback } from 'react';
-import { Mic, MicOff, AlertTriangle, Loader2 } from 'lucide-react';
+import { useState, useRef, useCallback } from 'react';
+import { Mic, MicOff, AlertTriangle, Loader2, Save, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { recordDengueCase } from '@/ai/flows/voice-based-case-entry';
-import { analyzeTranscriptionForSeverity } from '@/ai/flows/ai-driven-severity-alert';
-import type { DengueCase } from '@/lib/types';
+import type { DengueCase, MedicalRecord } from '@/lib/types';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
-// Check if SpeechRecognition is available
 const SpeechRecognition =
   (typeof window !== 'undefined' && window.SpeechRecognition) ||
   (typeof window !== 'undefined' && window.webkitSpeechRecognition);
@@ -25,26 +25,23 @@ export default function VoiceRecorder({ onNewCase }: VoiceRecorderProps) {
   const [transcription, setTranscription] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [medicalRecord, setMedicalRecord] = useState<MedicalRecord | null>(null);
+  const [hasRecorded, setHasRecorded] = useState(false);
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-  const recognitionRef = useRef<SpeechRecognition | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
-
   const { toast } = useToast();
 
   const handleStartRecording = async () => {
     if (isRecording) return;
     setError(null);
     setTranscription('');
+    setMedicalRecord(null);
+    setHasRecorded(false);
 
     if (!SpeechRecognition) {
       setError('El reconocimiento de voz no es compatible con este navegador.');
       return;
-    }
-
-    // Set recognition language to Spanish
-    if (recognitionRef.current) {
-        recognitionRef.current.lang = 'es-ES';
     }
 
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -56,33 +53,24 @@ export default function VoiceRecorder({ onNewCase }: VoiceRecorderProps) {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       setIsRecording(true);
 
-      // MediaRecorder for AI processing
-      mediaRecorderRef.current = new MediaRecorder(stream);
+      mediaRecorderRef.current = new MediaRecorder(stream, { mimeType: 'audio/webm' });
       audioChunksRef.current = [];
       mediaRecorderRef.current.ondataavailable = (event) => {
         audioChunksRef.current.push(event.data);
       };
-      mediaRecorderRef.current.onstop = handleProcessAudio;
-      mediaRecorderRef.current.start();
-
-      // SpeechRecognition for live transcription
-      recognitionRef.current = new SpeechRecognition();
-      recognitionRef.current.lang = 'es-ES';
-      recognitionRef.current.continuous = true;
-      recognitionRef.current.interimResults = true;
-      recognitionRef.current.onresult = (event) => {
-        let interim = '';
-        let final = '';
-        for (let i = 0; i < event.results.length; ++i) {
-          if (event.results[i].isFinal) {
-            final += event.results[i][0].transcript;
-          } else {
-            interim += event.results[i][0].transcript;
-          }
-        }
-        setTranscription(final + interim);
+      
+      mediaRecorderRef.current.onstop = () => {
+        setHasRecorded(true);
+        const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+        const reader = new FileReader();
+        reader.readAsDataURL(audioBlob);
+        reader.onloadend = () => {
+          const finalTranscription = "El audio ha sido grabado. Haz clic en 'Procesar' para analizarlo.";
+          setTranscription(finalTranscription);
+        };
       };
-      recognitionRef.current.start();
+      
+      mediaRecorderRef.current.start();
 
     } catch (err) {
       console.error('Error al acceder al micrófono:', err);
@@ -92,24 +80,19 @@ export default function VoiceRecorder({ onNewCase }: VoiceRecorderProps) {
   };
 
   const handleStopRecording = () => {
-    if (!isRecording) return;
-    
-    if (mediaRecorderRef.current) {
-      mediaRecorderRef.current.stop();
-    }
-    if (recognitionRef.current) {
-      recognitionRef.current.stop();
-    }
+    if (!isRecording || !mediaRecorderRef.current) return;
+    mediaRecorderRef.current.stop();
     setIsRecording(false);
-    setIsProcessing(true);
   };
   
   const handleProcessAudio = useCallback(async () => {
     if (audioChunksRef.current.length === 0) {
-      setIsProcessing(false);
       setError('No se grabó audio.');
       return;
     }
+    
+    setIsProcessing(true);
+    setMedicalRecord(null);
 
     const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
     const reader = new FileReader();
@@ -119,95 +102,150 @@ export default function VoiceRecorder({ onNewCase }: VoiceRecorderProps) {
       
       try {
         const recordOutput = await recordDengueCase({ audioDataUri: base64Audio });
-        const finalTranscription = recordOutput.transcription;
-        setTranscription(finalTranscription);
         
-        if (finalTranscription.trim().length === 0) {
-          setIsProcessing(false);
-          setError("No se pudo entender el audio. Por favor, inténtalo de nuevo.");
-          return;
+        if (!recordOutput.medicalRecord) {
+           setError("La IA no pudo procesar la información en el formato esperado.");
+           toast({
+              variant: 'destructive',
+              title: 'Error de Procesamiento',
+              description: 'No se pudo extraer la ficha médica. Inténtalo de nuevo.',
+           });
+           setIsProcessing(false);
+           return;
         }
 
-        const analysisOutput = await analyzeTranscriptionForSeverity({ transcription: finalTranscription });
-
-        const newCase: DengueCase = {
-          id: new Date().toISOString(),
-          patientName: 'Desconocido',
-          dni: 'N/A',
-          date: new Date().toISOString(),
-          symptoms: analysisOutput.alertMessage,
-          severity: analysisOutput.isSevere ? 'Grave' : 'No Grave',
-          transcription: finalTranscription,
-          age: 0,
-        };
-
-        onNewCase(newCase);
-
-        toast({
-          variant: analysisOutput.isSevere ? 'destructive' : 'default',
-          title: analysisOutput.isSevere ? '¡Alerta de Caso Grave!' : 'Caso Registrado',
-          description: analysisOutput.alertMessage,
-          duration: analysisOutput.isSevere ? 9000 : 5000,
-        });
+        setMedicalRecord(recordOutput.medicalRecord);
+        setTranscription(recordOutput.transcription || 'No se generó transcripción.');
 
       } catch (e) {
         console.error('Error de procesamiento de IA:', e);
         setError('Ocurrió un error durante el procesamiento de la IA.');
         toast({
           variant: 'destructive',
-          title: 'Error',
+          title: 'Error de IA',
           description: 'No se pudo procesar el audio. Por favor, inténtalo de nuevo.',
         });
       } finally {
         setIsProcessing(false);
       }
     };
-  }, [onNewCase, toast]);
+  }, [toast]);
+
+  const handleSaveRecord = () => {
+    if (!medicalRecord) return;
+
+    const newCase: DengueCase = {
+      id: medicalRecord.id_caso || new Date().toISOString(),
+      patientName: medicalRecord.nombres_apellidos || 'Desconocido',
+      dni: medicalRecord.documento_identidad || 'N/A',
+      date: new Date().toISOString(),
+      symptoms: 'Ver transcripción',
+      severity: 'Pendiente', // Or derive from diagnosis
+      transcription: transcription,
+      age: 0, 
+      medicalRecord: medicalRecord
+    };
+
+    onNewCase(newCase);
+    setMedicalRecord(null);
+    setTranscription('');
+    setHasRecorded(false);
+
+    toast({
+      title: 'Caso Guardado',
+      description: `El caso para ${newCase.patientName} ha sido guardado exitosamente.`,
+    });
+  };
+  
+  const handleMedicalRecordChange = (field: keyof MedicalRecord, value: string) => {
+    if (medicalRecord) {
+      setMedicalRecord({ ...medicalRecord, [field]: value });
+    }
+  };
 
   return (
-    <Card className="w-full max-w-2xl mx-auto">
-      <CardHeader>
-        <CardTitle>Registro de Nuevo Caso de Dengue</CardTitle>
-        <CardDescription>Presiona el micrófono para comenzar a grabar los detalles del paciente.</CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col items-center gap-6">
-        <Button
-          onClick={isRecording ? handleStopRecording : handleStartRecording}
-          disabled={isProcessing}
-          size="icon"
-          className={`h-24 w-24 rounded-full transition-all duration-300 ${
-            isRecording ? 'bg-red-500 hover:bg-red-600 animate-pulse' : 'bg-primary hover:bg-primary/90'
-          }`}
-        >
-          {isRecording ? <MicOff size={48} /> : <Mic size={48} />}
-        </Button>
+    <div className="space-y-6">
+      <Card className="w-full">
+        <CardHeader>
+          <CardTitle>Registro de Nuevo Caso de Dengue</CardTitle>
+          <CardDescription>Presiona el micrófono para comenzar a grabar los detalles del paciente.</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col items-center gap-6">
+          <Button
+            onClick={isRecording ? handleStopRecording : handleStartRecording}
+            disabled={isProcessing}
+            size="icon"
+            className={`h-24 w-24 rounded-full transition-all duration-300 ${
+              isRecording ? 'bg-red-500 hover:bg-red-600 animate-pulse' : 'bg-blue-600 hover:bg-blue-700'
+            }`}
+          >
+            {isRecording ? <MicOff size={48} /> : <Mic size={48} />}
+          </Button>
 
-        {isProcessing && (
-          <div className="flex items-center gap-2 text-muted-foreground">
-            <Loader2 className="h-5 w-5 animate-spin" />
-            <span>Procesando...</span>
+          <div className="w-full space-y-2">
+            <Label htmlFor="transcription">Grabación</Label>
+            <Textarea
+              id="transcription"
+              placeholder={isRecording ? 'Escuchando...' : 'La transcripción y los resultados aparecerán aquí.'}
+              value={transcription}
+              readOnly
+              className="h-28 text-base bg-gray-50"
+            />
           </div>
-        )}
 
-        <div className="w-full space-y-2">
-          <label htmlFor="transcription" className="font-medium">Transcripción</label>
-          <Textarea
-            id="transcription"
-            placeholder={isRecording ? 'Escuchando...' : 'Esperando entrada de voz...'}
-            value={transcription}
-            readOnly
-            className="h-40 text-base"
-          />
-        </div>
-
-        {error && (
-          <Alert variant="destructive" className="w-full">
-            <AlertTriangle className="h-4 w-4" />
-            <AlertTitle>Error</AlertTitle>
-            <AlertDescription>{error}</AlertDescription>
-          </Alert>
+          {error && (
+            <Alert variant="destructive" className="w-full">
+              <AlertTriangle className="h-4 w-4" />
+              <AlertTitle>Error</AlertTitle>
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
+        </CardContent>
+        {hasRecorded && !isProcessing && !medicalRecord && (
+          <CardFooter>
+            <Button onClick={handleProcessAudio} className="w-full" disabled={isProcessing}>
+              {isProcessing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
+              Procesar Audio
+            </Button>
+          </CardFooter>
         )}
-      </CardContent>
-    </Card>
+      </Card>
+      
+      {isProcessing && (
+         <Card>
+            <CardContent className="pt-6 flex flex-col items-center justify-center h-64">
+              <Loader2 className="h-12 w-12 animate-spin text-blue-600" />
+              <p className="mt-4 text-muted-foreground">La IA está procesando la información...</p>
+            </CardContent>
+         </Card>
+      )}
+
+      {medicalRecord && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Ficha Médica Preliminar</CardTitle>
+            <CardDescription>Verifica y edita la información extraída por la IA antes de guardar.</CardDescription>
+          </CardHeader>
+          <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {Object.entries(medicalRecord).map(([key, value]) => (
+              <div className="space-y-1.5" key={key}>
+                <Label htmlFor={key} className="text-xs font-medium capitalize text-muted-foreground">{key.replace(/_/g, ' ')}</Label>
+                <Input
+                  id={key}
+                  value={value || ''}
+                  onChange={(e) => handleMedicalRecordChange(key as keyof MedicalRecord, e.target.value)}
+                />
+              </div>
+            ))}
+          </CardContent>
+          <CardFooter>
+            <Button onClick={handleSaveRecord} className="w-full bg-blue-600 hover:bg-blue-700">
+              <Save className="mr-2 h-4 w-4" />
+              Guardar Ficha
+            </Button>
+          </CardFooter>
+        </Card>
+      )}
+    </div>
   );
 }

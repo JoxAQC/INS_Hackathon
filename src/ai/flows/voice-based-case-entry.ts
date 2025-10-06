@@ -1,15 +1,16 @@
 'use server';
 
 /**
- * @fileOverview Records new Dengue cases using voice input.
+ * @fileOverview Records new Dengue cases using voice input and extracts structured medical data.
  *
- * - recordDengueCase - A function that handles the recording of Dengue cases via voice input.
+ * - recordDengueCase - A function that handles the recording and processing of Dengue cases.
  * - RecordDengueCaseInput - The input type for the recordDengueCase function.
  * - RecordDengueCaseOutput - The return type for the recordDengueCase function.
  */
 
-import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import { ai } from '@/ai/genkit';
+import { z } from 'genkit';
+import { MedicalRecordSchema } from '@/lib/types';
 
 const RecordDengueCaseInputSchema = z.object({
   audioDataUri: z
@@ -22,6 +23,7 @@ export type RecordDengueCaseInput = z.infer<typeof RecordDengueCaseInputSchema>;
 
 const RecordDengueCaseOutputSchema = z.object({
   transcription: z.string().describe('The transcribed text from the audio recording.'),
+  medicalRecord: MedicalRecordSchema.optional().describe('The structured medical record extracted from the transcription.'),
 });
 export type RecordDengueCaseOutput = z.infer<typeof RecordDengueCaseOutputSchema>;
 
@@ -31,11 +33,17 @@ export async function recordDengueCase(input: RecordDengueCaseInput): Promise<Re
 
 const prompt = ai.definePrompt({
   name: 'recordDengueCasePrompt',
-  input: {schema: RecordDengueCaseInputSchema},
-  output: {schema: RecordDengueCaseOutputSchema},
-  prompt: `Transcribe the following audio recording of a Dengue case:
+  input: { schema: RecordDengueCaseInputSchema },
+  output: { schema: RecordDengueCaseOutputSchema },
+  prompt: `You are an expert medical assistant AI. Your task is to transcribe the provided audio and then extract structured information to fill out a medical record for a Dengue case.
 
-{{media url=audioDataUri}}`,
+  1.  First, transcribe the entire audio recording. The language is Spanish.
+  2.  Second, based on the transcription, meticulously fill out the fields in the 'medicalRecord' JSON object.
+  3.  If a piece of information for a specific field is not mentioned in the audio, leave the field as an empty string (""). Do not invent or infer data.
+  4.  The entire output, including the transcription and the JSON fields, must be in Spanish.
+
+  Audio to process:
+  {{media url=audioDataUri}}`,
 });
 
 const recordDengueCaseFlow = ai.defineFlow(
@@ -44,8 +52,8 @@ const recordDengueCaseFlow = ai.defineFlow(
     inputSchema: RecordDengueCaseInputSchema,
     outputSchema: RecordDengueCaseOutputSchema,
   },
-  async input => {
-    const {output} = await prompt(input);
+  async (input) => {
+    const { output } = await prompt(input);
     return output!;
   }
 );

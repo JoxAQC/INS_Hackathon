@@ -4,7 +4,7 @@ import { useState, useMemo } from 'react';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { MOCK_CASES } from '@/lib/data';
-import type { DengueCase, CaseSeverity } from '@/lib/types';
+import type { DengueCase, CaseSeverity, MedicalRecord } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -33,7 +33,7 @@ export default function CasesPage() {
         const search = searchTerm.toLowerCase();
         return (
           c.patientName.toLowerCase().includes(search) ||
-          c.dni.toLowerCase().includes(search) ||
+          (c.dni && c.dni.toLowerCase().includes(search)) ||
           c.transcription.toLowerCase().includes(search)
         );
       });
@@ -50,6 +50,15 @@ export default function CasesPage() {
     setIsDialogOpen(false);
     setSelectedCase(null);
   }
+  
+  const handleMedicalRecordChange = (field: keyof MedicalRecord, value: string) => {
+    if (selectedCase && selectedCase.medicalRecord) {
+      const updatedRecord = { ...selectedCase.medicalRecord, [field]: value };
+      const updatedCase = { ...selectedCase, medicalRecord: updatedRecord };
+      setSelectedCase(updatedCase);
+    }
+  };
+
 
   const getBadgeVariant = (severity: DengueCase['severity']) => {
     switch (severity) {
@@ -106,7 +115,7 @@ export default function CasesPage() {
       <ScrollArea className="flex-1 -mx-4">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 px-4">
             {filteredCases.map((dcase) => (
-            <Card key={dcase.id} className={`flex flex-col border-l-4 ${dcase.severity === 'Grave' ? 'border-destructive' : 'border-transparent'}`}>
+            <Card key={dcase.id} className={`flex flex-col border-l-4 ${dcase.severity === 'Grave' ? 'border-destructive' : 'border-transparent'} hover:shadow-md transition-shadow`}>
                 <CardHeader>
                 <div className="flex justify-between items-start">
                     <CardTitle className="text-lg flex items-center gap-2">
@@ -141,47 +150,68 @@ export default function CasesPage() {
       
       {selectedCase && (
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <DialogContent className="sm:max-w-[600px]">
+          <DialogContent className="sm:max-w-4xl">
             <DialogHeader>
               <DialogTitle>Detalles del Caso: {selectedCase.patientName}</DialogTitle>
               <DialogDescription>Revisa y actualiza la información del caso. Haz clic en guardar cuando hayas terminado.</DialogDescription>
             </DialogHeader>
-            <div className="grid gap-4 py-4">
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="patient-name" className="text-right">Nombre del Paciente</Label>
-                <Input id="patient-name" value={selectedCase.patientName} onChange={(e) => setSelectedCase({...selectedCase, patientName: e.target.value})} className="col-span-3" />
+            <ScrollArea className='max-h-[70vh]'>
+              <div className="grid gap-6 py-4 px-2">
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Ficha Médica</CardTitle>
+                  </CardHeader>
+                  <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                     {selectedCase.medicalRecord && Object.entries(selectedCase.medicalRecord).map(([key, value]) => (
+                      <div className="space-y-1.5" key={key}>
+                        <Label htmlFor={key} className="text-xs font-medium capitalize text-muted-foreground">{key.replace(/_/g, ' ')}</Label>
+                        <Input
+                          id={key}
+                          value={value || ''}
+                          onChange={(e) => handleMedicalRecordChange(key as keyof MedicalRecord, e.target.value)}
+                        />
+                      </div>
+                    ))}
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardHeader>
+                     <CardTitle>Información Adicional</CardTitle>
+                  </CardHeader>
+                  <CardContent className='space-y-4'>
+                     <div className="space-y-1.5">
+                      <Label htmlFor="transcription">Transcripción Completa</Label>
+                      <Textarea id="transcription" value={selectedCase.transcription} readOnly className="h-32 bg-gray-50" />
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                       <div className="space-y-1.5">
+                        <Label htmlFor="severity">Severidad</Label>
+                        <Select
+                            value={selectedCase.severity}
+                            onValueChange={(value) => setSelectedCase({...selectedCase, severity: value as CaseSeverity})}
+                        >
+                            <SelectTrigger>
+                                <SelectValue placeholder="Seleccionar severidad" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="Grave">Grave</SelectItem>
+                                <SelectItem value="No Grave">No Grave</SelectItem>
+                                <SelectItem value="Pendiente">Pendiente</SelectItem>
+                            </SelectContent>
+                        </Select>
+                      </div>
+                       <div className="space-y-1.5">
+                        <Label htmlFor="netlab-result">Resultado NETLAB</Label>
+                        <Input id="netlab-result" value={selectedCase.netlabResult || ''} onChange={(e) => setSelectedCase({...selectedCase, netlabResult: e.target.value})} />
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
               </div>
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="dni" className="text-right">DNI</Label>
-                <Input id="dni" value={selectedCase.dni} onChange={(e) => setSelectedCase({...selectedCase, dni: e.target.value})} className="col-span-3" />
-              </div>
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="transcription" className="text-right">Transcripción</Label>
-                <Textarea id="transcription" value={selectedCase.transcription} readOnly className="col-span-3 h-24" />
-              </div>
-               <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="netlab-result" className="text-right">Resultado NETLAB</Label>
-                <Input id="netlab-result" value={selectedCase.netlabResult || ''} onChange={(e) => setSelectedCase({...selectedCase, netlabResult: e.target.value})} className="col-span-3" />
-              </div>
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="severity" className="text-right">Severidad</Label>
-                <Select
-                    value={selectedCase.severity}
-                    onValueChange={(value) => setSelectedCase({...selectedCase, severity: value as CaseSeverity})}
-                >
-                    <SelectTrigger className="col-span-3">
-                        <SelectValue placeholder="Seleccionar severidad" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="Grave">Grave</SelectItem>
-                        <SelectItem value="No Grave">No Grave</SelectItem>
-                        <SelectItem value="Pendiente">Pendiente</SelectItem>
-                    </SelectContent>
-                </Select>
-              </div>
-            </div>
+            </ScrollArea>
             <DialogFooter>
-              <Button type="button" onClick={handleUpdateCase} className="bg-blue-500 hover:bg-blue-600 text-white">Guardar cambios</Button>
+              <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>Cancelar</Button>
+              <Button type="button" onClick={handleUpdateCase} className="bg-blue-600 hover:bg-blue-700 text-white">Guardar cambios</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
