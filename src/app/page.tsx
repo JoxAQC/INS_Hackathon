@@ -2,52 +2,48 @@
 
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import Image from 'next/image';
 import DengueLogo from '@/components/dengue-logo';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
-export default function LoginPage() {
+export default function LandingPage() {
+  const landingImage = PlaceHolderImages.find(img => img.id === 'landing-background');
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-4">
-      <Card className="mx-auto w-full max-w-sm shadow-lg">
-        <CardHeader className="space-y-4 text-center">
-          <div className="inline-block rounded-full bg-primary/10 p-4">
-            <DengueLogo className="mx-auto h-12 w-12 text-primary" />
-          </div>
-          <CardTitle className="text-2xl font-bold">Notificador de Dengue</CardTitle>
-          <CardDescription>
-            Ingresa tus credenciales para acceder al panel de control
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="dni">DNI / Usuario</Label>
-              <Input
-                id="dni"
-                type="text"
-                placeholder="Tu DNI o nombre de usuario"
-                required
-                defaultValue="personal-de-salud"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="password">Contraseña</Label>
-              <Input id="password" type="password" required defaultValue="password123" />
-            </div>
-            <Link href="/dashboard" className="block w-full">
-              <Button className="w-full bg-blue-500 hover:bg-blue-600 text-white">Iniciar Sesión</Button>
-            </Link>
-          </div>
-        </CardContent>
-      </Card>
+    <div className="relative flex h-screen w-full items-center justify-center">
+      {landingImage && (
+        <Image
+          src={landingImage.imageUrl}
+          alt={landingImage.description}
+          fill
+          className="object-cover"
+          data-ai-hint={landingImage.imageHint}
+        />
+      )}
+      <div className="absolute inset-0 bg-black/60" />
+      <div className="relative z-10 flex flex-col items-center space-y-8 text-center text-white">
+        <div className="mb-4 flex items-center gap-4 rounded-full bg-white/10 p-4 backdrop-blur-sm">
+          <DengueLogo className="h-16 w-16 text-white" />
+        </div>
+        <h1 className="text-5xl font-bold tracking-tight md:text-6xl">
+          Bienvenido a Dengue Notifier
+        </h1>
+        <p className="max-w-2xl text-lg text-gray-200">
+          Tu herramienta inteligente para el monitoreo y reporte de casos de Dengue. Registra, analiza y actúa de forma rápida y eficiente.
+        </p>
+        <div className="flex flex-col gap-4 sm:flex-row">
+          <Link href="/dashboard">
+            <Button size="lg" className="w-full bg-blue-600 hover:bg-blue-700 text-white sm:w-auto">
+              Empezar
+            </Button>
+          </Link>
+          <Link href="/login">
+            <Button size="lg" variant="outline" className="w-full border-white text-white hover:bg-white hover:text-black sm:w-auto">
+              Iniciar Sesión
+            </Button>
+          </Link>
+        </div>
+      </div>
     </div>
   );
 }

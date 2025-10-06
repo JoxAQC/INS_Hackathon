@@ -43,7 +43,7 @@ export function UserNav() {
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <Link href="/">
+        <Link href="/login">
           <DropdownMenuItem>
             Cerrar Sesión
           </DropdownMenuItem>
