@@ -39,8 +39,9 @@ const prompt = ai.definePrompt({
 
   1.  First, transcribe the entire audio recording. The language is Spanish.
   2.  Second, based on the transcription, meticulously fill out the fields in the 'medicalRecord' JSON object.
-  3.  If a piece of information for a specific field is not mentioned in the audio, leave the field as an empty string (""). Do not invent or infer data.
-  4.  The entire output, including the transcription and the JSON fields, must be in Spanish.
+  3.  Pay close attention to dates. If a relative date is mentioned (e.g., "hoy", "ayer", "hace 3 días"), convert it to an absolute date in 'YYYY-MM-DD' format based on the current date.
+  4.  If a piece of information for a specific field is not mentioned in the audio, leave the field as an empty string (""). Do not invent or infer data.
+  5.  The entire output, including the transcription and the JSON fields, must be in Spanish.
 
   Audio to process:
   {{media url=audioDataUri}}`,

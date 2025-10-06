@@ -30,6 +30,7 @@ export default function VoiceRecorder({ onNewCase }: VoiceRecorderProps) {
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
+  const finalTranscriptRef = useRef<string>('');
   const { toast } = useToast();
 
   const handleStartRecording = async () => {
@@ -38,6 +39,7 @@ export default function VoiceRecorder({ onNewCase }: VoiceRecorderProps) {
     setTranscription('');
     setMedicalRecord(null);
     setHasRecorded(false);
+    finalTranscriptRef.current = '';
 
     if (!SpeechRecognition) {
       setError('El reconocimiento de voz no es compatible con este navegador.');
@@ -71,17 +73,15 @@ export default function VoiceRecorder({ onNewCase }: VoiceRecorderProps) {
       recognitionRef.current.continuous = true;
 
       recognitionRef.current.onresult = (event) => {
-        let final_transcript = '';
         let interim_transcript = '';
-
         for (let i = event.resultIndex; i < event.results.length; ++i) {
           if (event.results[i].isFinal) {
-            final_transcript += event.results[i][0].transcript;
+            finalTranscriptRef.current += event.results[i][0].transcript;
           } else {
             interim_transcript += event.results[i][0].transcript;
           }
         }
-        setTranscription(final_transcript + interim_transcript);
+        setTranscription(finalTranscriptRef.current + interim_transcript);
       };
       
       recognitionRef.current.onerror = (event) => {
@@ -188,6 +188,7 @@ export default function VoiceRecorder({ onNewCase }: VoiceRecorderProps) {
     setMedicalRecord(null);
     setTranscription('');
     setHasRecorded(false);
+    finalTranscriptRef.current = '';
 
     toast({
       title: 'Caso Guardado',
