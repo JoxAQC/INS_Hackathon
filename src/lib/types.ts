@@ -167,6 +167,20 @@ export const ClinicalInvestigation_LabExamsSchema = z.object({
 
 export type ClinicalInvestigation_LabExams = z.infer<typeof ClinicalInvestigation_LabExamsSchema>;
 
+export const ClinicalInvestigation_EvolutionSchema = z.object({
+    hospitalizado: z.boolean().optional().describe("Marcar si el paciente fue hospitalizado."),
+    fecha_ingreso_hospital: z.string().optional().describe("Fecha en que el paciente ingresó al hospital (YYYY-MM-DD)."),
+    lugar_hospitalizacion: z.string().optional().describe("Nombre del hospital o centro de salud."),
+    servicio_hospitalizacion: z.string().optional().describe("Área donde fue atendido (emergencia, UCI, etc.)."),
+    ingreso_uci: z.enum(['Sí', 'No']).optional().describe("¿Requirió ingreso a UCI?"),
+    referido: z.enum(['Sí', 'No']).optional().describe("¿El paciente fue referido a otro establecimiento?"),
+    fallecido: z.enum(['Sí', 'No']).optional().describe("¿El paciente falleció?"),
+    fecha_defuncion: z.string().optional().describe("Fecha de defunción (YYYY-MM-DD)."),
+    fecha_alta: z.string().optional().describe("Fecha de alta si se recuperó (YYYY-MM-DD)."),
+});
+
+export type ClinicalInvestigation_Evolution = z.infer<typeof ClinicalInvestigation_EvolutionSchema>;
+
 
 export type DengueCase = {
   id: string;

@@ -15,6 +15,7 @@ import {
   ClinicalInvestigation_EpidemiologicalHistorySchema, type ClinicalInvestigation_EpidemiologicalHistory,
   ClinicalInvestigation_ClinicalDataSchema, type ClinicalInvestigation_ClinicalData,
   ClinicalInvestigation_LabExamsSchema, type ClinicalInvestigation_LabExams, LabResultEnum,
+  ClinicalInvestigation_EvolutionSchema, type ClinicalInvestigation_Evolution,
 } from '@/lib/types';
 import { processGeneralData } from '@/ai/flows/process-general-data';
 import { processPatientData } from '@/ai/flows/process-patient-data';
@@ -22,13 +23,14 @@ import { processResidenceData } from '@/ai/flows/process-residence-data';
 import { processEpidemiologicalData } from '@/ai/flows/process-epidemiological-data';
 import { processClinicalData } from '@/ai/flows/process-clinical-data';
 import { processLabData } from '@/ai/flows/process-lab-data';
+import { processEvolutionData } from '@/ai/flows/process-evolution-data';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import InvestigationSection from './investigation-section';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { Info, PlusCircle, AlertTriangle } from 'lucide-react';
+import { Info, PlusCircle, AlertTriangle, Hospital } from 'lucide-react';
 import { Textarea } from './ui/textarea';
 import { Separator } from './ui/separator';
 import { Checkbox } from './ui/checkbox';
@@ -40,6 +42,7 @@ const formSchema = z.object({
   epidemiologicalHistory: ClinicalInvestigation_EpidemiologicalHistorySchema,
   clinicalData: ClinicalInvestigation_ClinicalDataSchema,
   labExams: ClinicalInvestigation_LabExamsSchema,
+  evolution: ClinicalInvestigation_EvolutionSchema,
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -143,6 +146,13 @@ export default function ClinicalInvestigationForm() {
       clinicalData: {},
       labExams: {
         resultado_serotipo: '',
+      },
+      evolution: {
+        fecha_ingreso_hospital: '',
+        lugar_hospitalizacion: '',
+        servicio_hospitalizacion: '',
+        fecha_defuncion: '',
+        fecha_alta: '',
       }
     },
   });
@@ -274,6 +284,26 @@ export default function ClinicalInvestigationForm() {
     }
   };
 
+  const handleProcessEvolutionData = async (transcription: string) => {
+    try {
+      const result = await processEvolutionData({ transcription });
+      Object.entries(result).forEach(([key, value]) => {
+        setValue(`evolution.${key as keyof ClinicalInvestigation_Evolution}`, value);
+      });
+      toast({
+        title: 'Datos procesados',
+        description: 'La IA ha rellenado los campos de Evolución y Egreso. Por favor, verifica la información.',
+      });
+    } catch (error) {
+      console.error('Error processing evolution data:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Error de procesamiento',
+        description: 'No se pudieron procesar los datos de evolución con la IA.',
+      });
+    }
+  };
+
 
   const onSubmit = (data: FormValues) => {
     console.log('Form data submitted:', data);
@@ -283,8 +313,8 @@ export default function ClinicalInvestigationForm() {
     });
   };
 
-  const totalSections = 6;
-  const sectionTitles = ["Datos Generales", "Datos del Paciente", "Residencia Actual", "Antecedentes Epidemiológicos", "Datos Clínicos", "Exámenes de Laboratorio"];
+  const totalSections = 7;
+  const sectionTitles = ["Datos Generales", "Datos del Paciente", "Residencia Actual", "Antecedentes Epidemiológicos", "Datos Clínicos", "Exámenes de Laboratorio", "Evolución y Egreso"];
 
   const renderTooltip = (text: string) => (
     <TooltipProvider>
@@ -1007,6 +1037,57 @@ export default function ClinicalInvestigationForm() {
                         </FormItem>
                         )}
                     />
+                  </div>
+                </div>
+              </InvestigationSection>
+            )}
+             {currentSection === 6 && (
+              <InvestigationSection
+                title="Evolución de Casos Graves y Egreso"
+                description="Dícta o ingresa manualmente la información sobre la evolución del paciente hospitalizado."
+                onProcessAudio={handleProcessEvolutionData}
+              >
+                <div className="space-y-8 pt-4">
+                  <div className="p-4 border rounded-md bg-slate-50/50 space-y-6">
+                    <div className="flex items-start gap-4">
+                        <Hospital className="h-6 w-6 text-blue-600 mt-1" />
+                        <div>
+                            <h4 className="font-medium">Seguimiento de Hospitalización</h4>
+                            <p className="text-sm text-muted-foreground">Solo llenar en pacientes hospitalizados.</p>
+                        </div>
+                    </div>
+                     <FormField
+                        control={form.control}
+                        name="evolution.hospitalizado"
+                        render={({ field }) => (
+                        <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                            <FormControl>
+                            <Checkbox
+                                checked={field.value}
+                                onCheckedChange={field.onChange}
+                            />
+                            </FormControl>
+                            <div className="space-y-1 leading-none">
+                                <div className="flex items-center gap-2">
+                                    <FormLabel className="font-normal">Paciente Hospitalizado</FormLabel>
+                                    {renderTooltip("Marcar si el paciente fue ingresado a un establecimiento de salud.")}
+                                </div>
+                            </div>
+                        </FormItem>
+                        )}
+                    />
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <FormField control={form.control} name="evolution.fecha_ingreso_hospital" render={({ field }) => (<FormItem><div className="flex items-center gap-2"><FormLabel>Fecha de Ingreso</FormLabel>{renderTooltip("Fecha en que el paciente ingresó al hospital.")}</div><FormControl><Input placeholder="YYYY-MM-DD" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                      <FormField control={form.control} name="evolution.lugar_hospitalizacion" render={({ field }) => (<FormItem><div className="flex items-center gap-2"><FormLabel>Lugar de Hospitalización</FormLabel>{renderTooltip("Nombre del hospital o centro de salud.")}</div><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                      <FormField control={form.control} name="evolution.servicio_hospitalizacion" render={({ field }) => (<FormItem><div className="flex items-center gap-2"><FormLabel>Servicio</FormLabel>{renderTooltip("Área donde fue atendido (emergencia, UCI, etc.).")}</div><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                      <FormField control={form.control} name="evolution.ingreso_uci" render={({ field }) => (<FormItem><div className="flex items-center gap-2"><FormLabel>¿Ingreso a UCI?</FormLabel>{renderTooltip("Marcar si fue necesario cuidados intensivos.")}</div><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex space-x-4"><FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="Sí" /></FormControl><FormLabel className="font-normal">Sí</FormLabel></FormItem><FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="font-normal">No</FormLabel></FormItem></RadioGroup></FormControl></FormItem>)} />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                     <FormField control={form.control} name="evolution.referido" render={({ field }) => (<FormItem><div className="flex items-center gap-2"><FormLabel>¿Fue Referido?</FormLabel>{renderTooltip("Estado final del paciente: si fue referido a otro establecimiento.")}</div><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex space-x-4"><FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="Sí" /></FormControl><FormLabel className="font-normal">Sí</FormLabel></FormItem><FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="font-normal">No</FormLabel></FormItem></RadioGroup></FormControl></FormItem>)} />
+                     <FormField control={form.control} name="evolution.fallecido" render={({ field }) => (<FormItem><div className="flex items-center gap-2"><FormLabel>¿Falleció?</FormLabel>{renderTooltip("Estado final del paciente: si falleció.")}</div><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex space-x-4"><FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="Sí" /></FormControl><FormLabel className="font-normal">Sí</FormLabel></FormItem><FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="font-normal">No</FormLabel></FormItem></RadioGroup></FormControl></FormItem>)} />
+                     <FormField control={form.control} name="evolution.fecha_defuncion" render={({ field }) => (<FormItem><div className="flex items-center gap-2"><FormLabel>Fecha de Defunción</FormLabel>{renderTooltip("Fecha de fallecimiento, si aplica.")}</div><FormControl><Input placeholder="YYYY-MM-DD" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                     <FormField control={form.control} name="evolution.fecha_alta" render={({ field }) => (<FormItem><div className="flex items-center gap-2"><FormLabel>Fecha de Alta</FormLabel>{renderTooltip("Fecha de alta si el paciente se recuperó.")}</div><FormControl><Input placeholder="YYYY-MM-DD" {...field} /></FormControl><FormMessage /></FormItem>)} />
                   </div>
                 </div>
               </InvestigationSection>
