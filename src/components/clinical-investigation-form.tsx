@@ -10,10 +10,12 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import {
   ClinicalInvestigation_GeneralDataSchema, type ClinicalInvestigation_GeneralData, HealthInstitutionEnum,
-  ClinicalInvestigation_PatientDataSchema, type ClinicalInvestigation_PatientData
+  ClinicalInvestigation_PatientDataSchema, type ClinicalInvestigation_PatientData,
+  ClinicalInvestigation_ResidenceDataSchema, type ClinicalInvestigation_ResidenceData
 } from '@/lib/types';
 import { processGeneralData } from '@/ai/flows/process-general-data';
 import { processPatientData } from '@/ai/flows/process-patient-data';
+import { processResidenceData } from '@/ai/flows/process-residence-data';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -25,6 +27,7 @@ import { Info } from 'lucide-react';
 const formSchema = z.object({
   generalData: ClinicalInvestigation_GeneralDataSchema,
   patientData: ClinicalInvestigation_PatientDataSchema,
+  residenceData: ClinicalInvestigation_ResidenceDataSchema,
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -57,6 +60,24 @@ export default function ClinicalInvestigationForm() {
         edad_gestacional_semanas: '',
         fecha_ultima_regla: '',
       },
+      residenceData: {
+        pais: '',
+        departamento: '',
+        provincia: '',
+        distrito: '',
+        localidad_residencia_actual: '',
+        tipo_via: '',
+        nombre_via: '',
+        manzana: '',
+        lote: '',
+        numero_puerta: '',
+        block: '',
+        interior: '',
+        kilometro: '',
+        agrupamiento_humano: '',
+        nombre_agrupamiento_humano: '',
+        sector: '',
+      }
     },
   });
 
@@ -102,6 +123,26 @@ export default function ClinicalInvestigationForm() {
     }
   };
 
+  const handleProcessResidenceData = async (transcription: string) => {
+    try {
+      const result = await processResidenceData({ transcription });
+      Object.entries(result).forEach(([key, value]) => {
+        setValue(`residenceData.${key as keyof ClinicalInvestigation_ResidenceData}`, value);
+      });
+      toast({
+        title: 'Datos procesados',
+        description: 'La IA ha rellenado los campos de Residencia Actual. Por favor, verifica la información.',
+      });
+    } catch (error) {
+      console.error('Error processing residence data:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Error de procesamiento',
+        description: 'No se pudieron procesar los datos de residencia con la IA.',
+      });
+    }
+  };
+
 
   const onSubmit = (data: FormValues) => {
     console.log('Form data submitted:', data);
@@ -111,8 +152,8 @@ export default function ClinicalInvestigationForm() {
     });
   };
 
-  const totalSections = 2;
-  const sectionTitles = ["Datos Generales", "Datos del Paciente"];
+  const totalSections = 3;
+  const sectionTitles = ["Datos Generales", "Datos del Paciente", "Residencia Actual del Paciente"];
 
   const renderTooltip = (text: string) => (
     <TooltipProvider>
@@ -488,6 +529,33 @@ export default function ClinicalInvestigationForm() {
                       </FormItem>
                     )}
                   />
+                </div>
+              </InvestigationSection>
+            )}
+
+            {currentSection === 2 && (
+              <InvestigationSection
+                title="Residencia Actual del Paciente"
+                description="Dícta o ingresa manualmente la información de residencia del paciente."
+                onProcessAudio={handleProcessResidenceData}
+              >
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-4">
+                  <FormField control={form.control} name="residenceData.pais" render={({ field }) => (<FormItem><div className="flex items-center gap-2"><FormLabel>País</FormLabel>{renderTooltip("País donde vive actualmente.")}</div><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name="residenceData.departamento" render={({ field }) => (<FormItem><div className="flex items-center gap-2"><FormLabel>Departamento</FormLabel>{renderTooltip("Región del Perú o país donde reside (ej. Arequipa).")}</div><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name="residenceData.provincia" render={({ field }) => (<FormItem><div className="flex items-center gap-2"><FormLabel>Provincia</FormLabel>{renderTooltip("Provincia dentro del departamento (ej. Caylloma).")}</div><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name="residenceData.distrito" render={({ field }) => (<FormItem><div className="flex items-center gap-2"><FormLabel>Distrito</FormLabel>{renderTooltip("Distrito donde vive (ej. Yanque).")}</div><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name="residenceData.localidad_residencia_actual" render={({ field }) => (<FormItem><div className="flex items-center gap-2"><FormLabel>Localidad</FormLabel>{renderTooltip("Nombre del pueblo, barrio o comunidad.")}</div><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name="residenceData.tipo_via" render={({ field }) => (<FormItem><div className="flex items-center gap-2"><FormLabel>Tipo de Vía</FormLabel>{renderTooltip("Tipo de calle: Alameda, Avenida, Calle, Jirón, Pasaje u Otros.")}</div><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name="residenceData.nombre_via" render={({ field }) => (<FormItem><div className="flex items-center gap-2"><FormLabel>Nombre de la Vía</FormLabel>{renderTooltip("Nombre de la calle o avenida (ej. Av. Los Héroes).")}</div><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name="residenceData.manzana" render={({ field }) => (<FormItem><div className="flex items-center gap-2"><FormLabel>Manzana</FormLabel>{renderTooltip("Número o letra de la manzana, si aplica.")}</div><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name="residenceData.lote" render={({ field }) => (<FormItem><div className="flex items-center gap-2"><FormLabel>Lote</FormLabel>{renderTooltip("Número del lote o terreno.")}</div><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name="residenceData.numero_puerta" render={({ field }) => (<FormItem><div className="flex items-center gap-2"><FormLabel>Número de Puerta</FormLabel>{renderTooltip("Número exacto de la casa o edificio.")}</div><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name="residenceData.block" render={({ field }) => (<FormItem><div className="flex items-center gap-2"><FormLabel>Block</FormLabel>{renderTooltip("Bloque o edificio dentro del conjunto habitacional, si aplica.")}</div><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name="residenceData.interior" render={({ field }) => (<FormItem><div className="flex items-center gap-2"><FormLabel>Interior</FormLabel>{renderTooltip("Número del departamento, habitación o piso.")}</div><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name="residenceData.kilometro" render={({ field }) => (<FormItem><div className="flex items-center gap-2"><FormLabel>Kilómetro</FormLabel>{renderTooltip("Si vive a lo largo de una carretera, indicar el número de kilómetro.")}</div><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                  <FormField control={formcontrol} name="residenceData.agrupamiento_humano" render={({ field }) => (<FormItem><div className="flex items-center gap-2"><FormLabel>Tipo de Agrupamiento</FormLabel>{renderTooltip("Tipo: AAHH, Asociación, Urbanización, Centro Poblado, Caserío, etc.")}</div><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name="residenceData.nombre_agrupamiento_humano" render={({ field }) => (<FormItem><div className="flex items-center gap-2"><FormLabel>Nombre del Agrupamiento</FormLabel>{renderTooltip("Nombre del barrio, urbanización o asentamiento (ej. Urb. Santa Rosa).")}</div><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name="residenceData.sector" render={({ field }) => (<FormItem><div className="flex items-center gap-2"><FormLabel>Sector</FormLabel>{renderTooltip("Nombre o número del sector dentro del lugar (si aplica).")}</div><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
                 </div>
               </InvestigationSection>
             )}

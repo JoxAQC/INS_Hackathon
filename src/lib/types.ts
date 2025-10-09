@@ -58,6 +58,26 @@ export const ClinicalInvestigation_PatientDataSchema = z.object({
 
 export type ClinicalInvestigation_PatientData = z.infer<typeof ClinicalInvestigation_PatientDataSchema>;
 
+export const ClinicalInvestigation_ResidenceDataSchema = z.object({
+    pais: z.string().describe("País donde vive actualmente."),
+    departamento: z.string().describe("Región del Perú o país donde reside (ej. Arequipa)."),
+    provincia: z.string().describe("Provincia dentro del departamento (ej. Caylloma)."),
+    distrito: z.string().describe("Distrito donde vive (ej. Yanque)."),
+    localidad_residencia_actual: z.string().describe("Nombre del pueblo, barrio o comunidad."),
+    tipo_via: z.string().describe("Tipo de calle donde vive: Alameda, Avenida, Calle, Jirón, Pasaje u Otros."),
+    nombre_via: z.string().describe("Nombre de la calle o avenida (ej. Av. Los Héroes)."),
+    manzana: z.string().describe("Número o letra de la manzana, si aplica."),
+    lote: z.string().describe("Número del lote o terreno."),
+    numero_puerta: z.string().describe("Número exacto de la casa o edificio."),
+    block: z.string().describe("Bloque o edificio dentro del conjunto habitacional, si aplica."),
+    interior: z.string().describe("Número del departamento, habitación o piso, si vive en edificio o casa subdividida."),
+    kilometro: z.string().describe("Si vive a lo largo de una carretera, indicar el número de kilómetro."),
+    agrupamiento_humano: z.string().describe("Indicar tipo de agrupamiento: Asentamiento Humano (AAHH), Asociación, Urbanización, Centro Poblado, Caserío u Otros."),
+    nombre_agrupamiento_humano: z.string().describe("Nombre del barrio, urbanización o asentamiento (ej. Urb. Santa Rosa)."),
+    sector: z.string().describe("Nombre o número del sector dentro del lugar (si aplica)."),
+});
+
+export type ClinicalInvestigation_ResidenceData = z.infer<typeof ClinicalInvestigation_ResidenceDataSchema>;
 
 export type DengueCase = {
   id: string;
