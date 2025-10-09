@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { History, Mic } from 'lucide-react';
+import { History, Mic, FileText } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -21,7 +21,8 @@ import { UserNav } from '@/components/user-nav';
 import DengueLogo from '@/components/dengue-logo';
 
 const navItems = [
-  { href: '/dashboard', icon: Mic, label: 'Nuevo Caso' },
+  { href: '/dashboard', icon: FileText, label: 'Ficha de Investigación' },
+  { href: '/dashboard/notification', icon: Mic, label: 'Ficha de Notificación' },
   { href: '/dashboard/cases', icon: History, label: 'Historial de Casos' },
 ];
 

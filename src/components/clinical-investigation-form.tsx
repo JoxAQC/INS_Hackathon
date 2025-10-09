@@ -14,6 +14,8 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import InvestigationSection from './investigation-section';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Info } from 'lucide-react';
 
 const formSchema = z.object({
   generalData: ClinicalInvestigation_GeneralDataSchema,
@@ -71,6 +73,19 @@ export default function ClinicalInvestigationForm() {
 
   const totalSections = 1;
 
+  const renderTooltip = (text: string) => (
+    <TooltipProvider>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Info className="h-4 w-4 text-muted-foreground cursor-help" />
+        </TooltipTrigger>
+        <TooltipContent>
+          <p>{text}</p>
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  );
+
   return (
     <FormProvider {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)}>
@@ -93,7 +108,10 @@ export default function ClinicalInvestigationForm() {
                     name="generalData.fecha_investigacion"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Fecha de Investigación</FormLabel>
+                        <div className="flex items-center gap-2">
+                           <FormLabel>Fecha de Investigación</FormLabel>
+                           {renderTooltip("Día, mes y año en que se inició la investigación del caso.")}
+                        </div>
                         <FormControl>
                           <Input placeholder="YYYY-MM-DD" {...field} />
                         </FormControl>
@@ -106,7 +124,10 @@ export default function ClinicalInvestigationForm() {
                     name="generalData.fecha_notificacion"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Fecha de Notificación</FormLabel>
+                         <div className="flex items-center gap-2">
+                           <FormLabel>Fecha de Notificación</FormLabel>
+                           {renderTooltip("Día, mes y año en que el caso fue reportado oficialmente al sistema de vigilancia.")}
+                        </div>
                         <FormControl>
                           <Input placeholder="YYYY-MM-DD" {...field} />
                         </FormControl>
@@ -119,7 +140,10 @@ export default function ClinicalInvestigationForm() {
                     name="generalData.geresa_diresa_disa"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>GERESA/DIRESA/DISA</FormLabel>
+                         <div className="flex items-center gap-2">
+                            <FormLabel>GERESA/DIRESA/DISA</FormLabel>
+                            {renderTooltip("Nombre de la Gerencia o Dirección Regional de Salud que registra el caso (ej: DIRESA Arequipa).")}
+                         </div>
                         <FormControl>
                           <Input {...field} />
                         </FormControl>
@@ -132,7 +156,10 @@ export default function ClinicalInvestigationForm() {
                     name="generalData.red"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Red</FormLabel>
+                         <div className="flex items-center gap-2">
+                           <FormLabel>Red</FormLabel>
+                           {renderTooltip("Red de salud a la que pertenece el establecimiento (ej: Red de Salud Cusco Norte).")}
+                        </div>
                         <FormControl>
                           <Input {...field} />
                         </FormControl>
@@ -145,7 +172,10 @@ export default function ClinicalInvestigationForm() {
                     name="generalData.microred"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Microred</FormLabel>
+                         <div className="flex items-center gap-2">
+                            <FormLabel>Microred</FormLabel>
+                            {renderTooltip("Subred o agrupación de centros de salud dentro de la red (ej: Micro Red San Jerónimo).")}
+                         </div>
                         <FormControl>
                           <Input {...field} />
                         </FormControl>
@@ -158,7 +188,10 @@ export default function ClinicalInvestigationForm() {
                     name="generalData.eess_notificante"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>EESS Notificante</FormLabel>
+                         <div className="flex items-center gap-2">
+                           <FormLabel>EESS Notificante</FormLabel>
+                           {renderTooltip("Nombre del establecimiento de salud que reporta el caso (ej: Centro de Salud San Pedro).")}
+                        </div>
                         <FormControl>
                           <Input {...field} />
                         </FormControl>
@@ -171,7 +204,10 @@ export default function ClinicalInvestigationForm() {
                     name="generalData.institucion_salud"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Institución de Salud</FormLabel>
+                         <div className="flex items-center gap-2">
+                           <FormLabel>Institución de Salud</FormLabel>
+                            {renderTooltip("Marca el sistema al que pertenece: MINSA, EsSalud, Sanidad PNP, Sanidad FA, Privados, u Otro.")}
+                        </div>
                          <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>
