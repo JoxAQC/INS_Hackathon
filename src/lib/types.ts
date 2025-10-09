@@ -122,6 +122,29 @@ export const ClinicalInvestigation_ClinicalDataSchema = z.object({
   sintoma_conjuntivitis_no_purulenta: z.boolean().optional().describe("Presencia de conjuntivitis no purulenta."),
   sintoma_fotofobia: z.boolean().optional().describe("Presencia de fotofobia."),
   sintoma_edema_articular: z.boolean().optional().describe("Presencia de edema articular."),
+  
+  alarma_dolor_abdominal: z.boolean().optional().describe("Presencia de dolor abdominal intenso y continuo."),
+  alarma_vomitos_persistentes: z.boolean().optional().describe("Presencia de vómitos persistentes."),
+  alarma_sangrado_leve: z.boolean().optional().describe("Presencia de sangrado leve (piel o mucosas)."),
+  alarma_estado_mental_alterado: z.boolean().optional().describe("Presencia de estado mental alterado (letargo, irritabilidad)."),
+  alarma_derrame_seroso: z.boolean().optional().describe("Presencia de derrame seroso (líquido en abdomen o tórax)."),
+  alarma_hepatomegalia: z.boolean().optional().describe("Presencia de hepatomegalia > 2 cm."),
+  alarma_aumento_hematocrito: z.boolean().optional().describe("Presencia de aumento del hematocrito."),
+  alarma_disminucion_diuresis: z.boolean().optional().describe("Presencia de disminución de la diuresis (orina poca)."),
+  alarma_otros: z.string().optional().describe("Otros signos de alarma como dificultad para caminar, dolor torácico, ictericia."),
+
+  gravedad_pulso_debil: z.boolean().optional().describe("Presencia de pulso débil o indetectable."),
+  gravedad_extremidades_frias: z.boolean().optional().describe("Presencia de extremidades frías o cianóticas."),
+  gravedad_presion_diferencial: z.boolean().optional().describe("Presencia de presión diferencial ≤ 20 mmHg (shock)."),
+  gravedad_dificultad_respiratoria: z.boolean().optional().describe("Presencia de síndrome de dificultad respiratoria."),
+  gravedad_sangrado_grave: z.boolean().optional().describe("Presencia de sangrado grave."),
+  gravedad_compromiso_organos: z.boolean().optional().describe("Presencia de compromiso grave de órganos (hígado, riñón, cerebro, corazón)."),
+
+  glasgow_apertura_ocular: z.string().optional().describe("Puntuación de apertura ocular en la escala de Glasgow (1-4)."),
+  glasgow_respuesta_verbal: z.string().optional().describe("Puntuación de respuesta verbal en la escala de Glasgow (1-5)."),
+  glasgow_respuesta_motora: z.string().optional().describe("Puntuación de respuesta motora en la escala de Glasgow (1-6)."),
+
+  complicaciones_neurologicas_otras: z.string().optional().describe("Descripción de convulsiones, encefalitis u otras complicaciones (ej. daño hepático o renal)."),
 });
 
 export type ClinicalInvestigation_ClinicalData = z.infer<typeof ClinicalInvestigation_ClinicalDataSchema>;

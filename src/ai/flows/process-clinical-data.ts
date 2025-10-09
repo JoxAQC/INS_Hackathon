@@ -32,9 +32,10 @@ const prompt = ai.definePrompt({
 
   1.  Analiza la transcripción y extrae los valores para cada campo del esquema de salida.
   2.  Presta especial atención a las fechas. Si se menciona una fecha relativa (por ejemplo, "hoy", "ayer", "hace 3 días"), conviértela a una fecha absoluta en formato 'YYYY-MM-DD' basada en la fecha actual.
-  3.  Para los signos y síntomas, que son campos booleanos, establece el valor en 'true' si el síntoma se menciona explícitamente en la transcripción. Si no se menciona, déjalo como 'false' o no lo incluyas.
-  4.  Si una información para un campo de fecha no se menciona, déjalo como un string vacío (""). No inventes ni infieras datos.
-  5.  Toda la respuesta debe ser en español.
+  3.  Para los signos, síntomas, alarmas y signos de gravedad, que son campos booleanos, establece el valor en 'true' si se menciona explícitamente en la transcripción. Si no se menciona, déjalo como 'false' o no lo incluyas.
+  4.  Para la escala de Glasgow, extrae los valores numéricos para cada componente.
+  5.  Si una información para un campo de fecha o texto no se menciona, déjalo como un string vacío (""). No inventes ni infieras datos.
+  6.  Toda la respuesta debe ser en español.
 
   Transcripción a procesar:
   {{{transcription}}}`,

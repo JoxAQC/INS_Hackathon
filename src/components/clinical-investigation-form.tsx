@@ -56,6 +56,26 @@ const symptomFields: { name: keyof ClinicalInvestigation_ClinicalData, label: st
   { name: 'sintoma_edema_articular', label: 'Edema articular', tooltip: 'Ayuda a diferenciar dengue de otros virus (zika o chikungunya).' },
 ];
 
+const alarmSignFields: { name: keyof ClinicalInvestigation_ClinicalData, label: string, tooltip: string }[] = [
+  { name: 'alarma_dolor_abdominal', label: 'Dolor abdominal intenso y continuo', tooltip: 'Puede indicar problemas en el hígado o fuga de plasma.' },
+  { name: 'alarma_vomitos_persistentes', label: 'Vómitos persistentes', tooltip: 'Causa deshidratación y desequilibrio electrolítico.' },
+  { name: 'alarma_sangrado_leve', label: 'Sangrado leve (piel o mucosas)', tooltip: 'Signo de alteración en la coagulación (petequias, sangrado de encías).' },
+  { name: 'alarma_estado_mental_alterado', label: 'Estado mental alterado', tooltip: 'Letargo o irritabilidad, puede indicar compromiso cerebral.' },
+  { name: 'alarma_derrame_seroso', label: 'Derrame seroso', tooltip: 'Acumulación de líquido en abdomen (ascitis) o tórax (derrame pleural).' },
+  { name: 'alarma_hepatomegalia', label: 'Hepatomegalia > 2 cm', tooltip: 'Agrandamiento del hígado, detectable por palpación.' },
+  { name: 'alarma_aumento_hematocrito', label: 'Aumento del hematocrito', tooltip: 'Indica concentración de la sangre por fuga de plasma.' },
+  { name: 'alarma_disminucion_diuresis', label: 'Disminución de la diuresis', tooltip: 'El paciente orina poco, signo de deshidratación.' },
+];
+
+const severitySignFields: { name: keyof ClinicalInvestigation_ClinicalData, label: string, tooltip: string }[] = [
+    { name: 'gravedad_pulso_debil', label: 'Pulso débil o indetectable', tooltip: 'Signo de shock o colapso circulatorio.' },
+    { name: 'gravedad_extremidades_frias', label: 'Extremidades frías o cianóticas', tooltip: 'Mala perfusión sanguínea, indica shock.' },
+    { name: 'gravedad_presion_diferencial', label: 'Presión diferencial ≤ 20 mmHg', tooltip: 'Signo de shock (presión sistólica menos diastólica).' },
+    { name: 'gravedad_dificultad_respiratoria', label: 'Síndrome de dificultad respiratoria', tooltip: 'Causado por acumulación de líquido en los pulmones.' },
+    { name: 'gravedad_sangrado_grave', label: 'Sangrado grave', tooltip: 'Hemorragias digestivas, pulmonares, etc. que ponen en riesgo la vida.' },
+    { name: 'gravedad_compromiso_organos', label: 'Compromiso grave de órganos', tooltip: 'Daño severo en hígado (hepatitis), riñón (insuficiencia renal), cerebro (encefalitis) o corazón (miocarditis).' },
+];
+
 
 export default function ClinicalInvestigationForm() {
   const [currentSection, setCurrentSection] = useState(0);
@@ -712,7 +732,7 @@ export default function ClinicalInvestigationForm() {
                 description="Dícta o ingresa manualmente los datos clínicos del paciente."
                 onProcessAudio={handleProcessClinicalData}
               >
-                <div className="space-y-6 pt-4">
+                <div className="space-y-8 pt-4">
                   <div>
                     <h4 className="font-medium mb-4">Información General</h4>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -762,6 +782,114 @@ export default function ClinicalInvestigationForm() {
                         ))}
                      </div>
                   </div>
+
+                   <Separator />
+
+                   <div>
+                      <div className="mb-4">
+                        <div className="flex items-center gap-2">
+                          <AlertTriangle className="h-5 w-5 text-yellow-500" />
+                          <h4 className="font-medium">Signos de Alarma</h4>
+                        </div>
+                        <p className="text-sm text-muted-foreground">Marcar si el paciente presenta alguno. Indican posible empeoramiento.</p>
+                      </div>
+                      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                        {alarmSignFields.map((item) => (
+                          <FormField
+                            key={item.name}
+                            control={form.control}
+                            name={`clinicalData.${item.name}`}
+                            render={({ field }) => (
+                              <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border border-yellow-200 bg-yellow-50/50 p-4">
+                                <FormControl>
+                                  <Checkbox checked={field.value} onCheckedChange={field.onChange} />
+                                </FormControl>
+                                <div className="space-y-1 leading-none">
+                                  <div className="flex items-center gap-2">
+                                    <FormLabel className="font-normal text-yellow-800">{item.label}</FormLabel>
+                                    {renderTooltip(item.tooltip)}
+                                  </div>
+                                </div>
+                              </FormItem>
+                            )}
+                          />
+                        ))}
+                         <FormField
+                            control={form.control}
+                            name="clinicalData.alarma_otros"
+                            render={({ field }) => (
+                              <FormItem className="md:col-span-3">
+                                 <div className="flex items-center gap-2"><FormLabel>Otros signos de alarma</FormLabel>{renderTooltip("Dificultad para caminar, dolor torácico, ictericia.")}</div>
+                                <FormControl><Textarea placeholder="Describir otros signos..." {...field} /></FormControl>
+                              </FormItem>
+                            )}
+                          />
+                      </div>
+                   </div>
+
+                   <Separator />
+
+                    <div>
+                      <div className="mb-4">
+                        <div className="flex items-center gap-2">
+                            <AlertTriangle className="h-5 w-5 text-red-600" />
+                            <h4 className="font-medium">Signos de Gravedad</h4>
+                        </div>
+                        <p className="text-sm text-muted-foreground">Marcar si el paciente presenta alguno. ¡Requiere hospitalización urgente!</p>
+                      </div>
+                      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                        {severitySignFields.map((item) => (
+                            <FormField
+                            key={item.name}
+                            control={form.control}
+                            name={`clinicalData.${item.name}`}
+                            render={({ field }) => (
+                                <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border border-red-300 bg-red-50/50 p-4">
+                                <FormControl>
+                                    <Checkbox checked={field.value} onCheckedChange={field.onChange} />
+                                </FormControl>
+                                <div className="space-y-1 leading-none">
+                                    <div className="flex items-center gap-2">
+                                    <FormLabel className="font-normal text-red-800">{item.label}</FormLabel>
+                                    {renderTooltip(item.tooltip)}
+                                    </div>
+                                </div>
+                                </FormItem>
+                            )}
+                            />
+                        ))}
+                      </div>
+                    </div>
+                    
+                    <Separator />
+
+                    <div>
+                        <h4 className="font-medium mb-4">Evaluación Neurológica</h4>
+                        <div className="space-y-4">
+                            <div>
+                                <div className="flex items-center gap-2 mb-2">
+                                    <h5 className='font-normal'>Escala de Glasgow</h5>
+                                    {renderTooltip("Evalúa el nivel de conciencia del paciente. 15 es normal.")}
+                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 border rounded-md bg-slate-50/50">
+                                    <FormField control={form.control} name="clinicalData.glasgow_apertura_ocular" render={({ field }) => (<FormItem><FormLabel>Apertura ocular (1-4)</FormLabel><FormControl><Input type="number" {...field} /></FormControl></FormItem>)} />
+                                    <FormField control={form.control} name="clinicalData.glasgow_respuesta_verbal" render={({ field }) => (<FormItem><FormLabel>Respuesta verbal (1-5)</FormLabel><FormControl><Input type="number" {...field} /></FormControl></FormItem>)} />
+                                    <FormField control={form.control} name="clinicalData.glasgow_respuesta_motora" render={({ field }) => (<FormItem><FormLabel>Respuesta motora (1-6)</FormLabel><FormControl><Input type="number" {...field} /></FormControl></FormItem>)} />
+                                </div>
+                            </div>
+                             <FormField
+                                control={form.control}
+                                name="clinicalData.complicaciones_neurologicas_otras"
+                                render={({ field }) => (
+                                <FormItem>
+                                    <div className="flex items-center gap-2"><FormLabel>Presentaciones neurológicas y otras complicaciones</FormLabel>{renderTooltip("Anota si hay convulsiones, encefalitis u otras complicaciones (ej. daño hepático o renal).")}</div>
+                                    <FormControl><Textarea placeholder="Describir complicaciones..." {...field} /></FormControl>
+                                </FormItem>
+                                )}
+                            />
+                        </div>
+                    </div>
+
                 </div>
               </InvestigationSection>
             )}
