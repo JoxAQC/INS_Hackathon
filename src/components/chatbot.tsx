@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
+import { usePathname } from 'next/navigation';
 import { Bot, X, Send, Loader2, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -20,17 +21,22 @@ export default function Chatbot() {
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
 
   useEffect(() => {
-    if (isOpen && messages.length === 0) {
+    if (isOpen) {
+      setMessages([]); // Clear messages when opening
       setIsLoading(true);
-      chatbot({ query: "Hola, preséntate y explícame brevemente qué puedo hacer en esta aplicación." })
+      chatbot({ 
+        query: "Hola, preséntate.",
+        pageContext: pathname
+      })
         .then(response => {
           setMessages([{ role: 'bot', content: response.answer }]);
         })
         .finally(() => setIsLoading(false));
     }
-  }, [isOpen, messages.length]);
+  }, [isOpen, pathname]);
 
   useEffect(() => {
     // Auto-scroll to bottom
@@ -52,7 +58,7 @@ export default function Chatbot() {
     setIsLoading(true);
 
     try {
-      const response = await chatbot({ query: input });
+      const response = await chatbot({ query: input, pageContext: pathname });
       const botMessage: Message = { role: 'bot', content: response.answer };
       setMessages((prev) => [...prev, botMessage]);
     } catch (error) {
@@ -97,7 +103,7 @@ export default function Chatbot() {
               )}
               <div
                 className={cn(
-                  'max-w-[80%] rounded-lg p-3 text-sm',
+                  'max-w-[80%] rounded-lg p-3 text-sm whitespace-pre-wrap',
                   message.role === 'user'
                     ? 'bg-primary text-primary-foreground'
                     : 'bg-muted'
@@ -112,7 +118,7 @@ export default function Chatbot() {
               )}
             </div>
           ))}
-          {isLoading && messages.length > 0 && (
+          {isLoading && (
              <div className="flex items-start gap-3 justify-start">
                 <Avatar className="h-8 w-8">
                   <AvatarFallback><Bot size={16} /></AvatarFallback>
@@ -134,7 +140,7 @@ export default function Chatbot() {
             autoFocus
             disabled={isLoading}
           />
-          <Button type="submit" size="icon" disabled={isLoading}>
+          <Button type="submit" size="icon" disabled={isLoading || !input.trim()}>
             <Send className="h-4 w-4" />
           </Button>
         </form>

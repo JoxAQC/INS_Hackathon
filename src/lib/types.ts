@@ -198,6 +198,7 @@ export type DengueCase = {
 // Chatbot Schemas
 export const ChatbotInputSchema = z.object({
   query: z.string().describe('La pregunta del usuario sobre la aplicación.'),
+  pageContext: z.string().describe('La URL de la página actual del usuario para dar una respuesta contextual.'),
 });
 export type ChatbotInput = z.infer<typeof ChatbotInputSchema>;
 
