@@ -10,3 +10,4 @@ import '@/ai/flows/process-epidemiological-data.ts';
 import '@/ai/flows/process-clinical-data.ts';
 import '@/ai/flows/process-lab-data.ts';
 import '@/ai/flows/process-evolution-data.ts';
+import '@/ai/flows/chatbot-flow.ts';

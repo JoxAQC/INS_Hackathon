@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useForm, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -8,6 +9,15 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import {
   ClinicalInvestigation_GeneralDataSchema, type ClinicalInvestigation_GeneralData, HealthInstitutionEnum,
   ClinicalInvestigation_PatientDataSchema, type ClinicalInvestigation_PatientData,
@@ -30,7 +40,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import InvestigationSection from './investigation-section';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { Info, PlusCircle, AlertTriangle, Hospital } from 'lucide-react';
+import { Info, PlusCircle, AlertTriangle, Hospital, CheckCircle } from 'lucide-react';
 import { Textarea } from './ui/textarea';
 import { Separator } from './ui/separator';
 import { Checkbox } from './ui/checkbox';
@@ -93,6 +103,8 @@ const labTestFields: { name: keyof ClinicalInvestigation_LabExams, label: string
 
 export default function ClinicalInvestigationForm() {
   const [currentSection, setCurrentSection] = useState(0);
+  const [isSuccessAlertOpen, setIsSuccessAlertOpen] = useState(false);
+  const router = useRouter();
   const { toast } = useToast();
 
   const form = useForm<FormValues>({
@@ -304,14 +316,15 @@ export default function ClinicalInvestigationForm() {
     }
   };
 
-
   const onSubmit = (data: FormValues) => {
     console.log('Form data submitted:', data);
-    toast({
-      title: 'Ficha de Investigación Guardada',
-      description: 'Los datos han sido guardados exitosamente (simulado).',
-    });
+    setIsSuccessAlertOpen(true);
   };
+  
+  const handleCloseSuccessAlert = () => {
+    setIsSuccessAlertOpen(false);
+    router.push('/dashboard');
+  }
 
   const totalSections = 7;
   const sectionTitles = ["Datos Generales", "Datos del Paciente", "Residencia Actual", "Antecedentes Epidemiológicos", "Datos Clínicos", "Exámenes de Laboratorio", "Evolución y Egreso"];
@@ -798,7 +811,7 @@ export default function ClinicalInvestigationForm() {
              {currentSection === 4 && (
               <InvestigationSection
                 title="Datos Clínicos"
-                description="Dícta o ingresa manualmente los datos clínicos del paciente."
+                description="Dícta o ingresa manually los datos clínicos del paciente."
                 onProcessAudio={handleProcessClinicalData}
               >
                 <div className="space-y-8 pt-4">
@@ -1109,6 +1122,22 @@ export default function ClinicalInvestigationForm() {
           </CardFooter>
         </Card>
       </form>
+      <AlertDialog open={isSuccessAlertOpen} onOpenChange={setIsSuccessAlertOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <div className="flex justify-center">
+                <CheckCircle className="h-16 w-16 text-green-500" />
+            </div>
+            <AlertDialogTitle className="text-center">¡Éxito!</AlertDialogTitle>
+            <AlertDialogDescription className="text-center">
+              La Ficha de Investigación ha sido guardada correctamente.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogAction onClick={handleCloseSuccessAlert}>Aceptar</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </FormProvider>
   );
 }

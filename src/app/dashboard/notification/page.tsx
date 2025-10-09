@@ -5,6 +5,7 @@ import VoiceRecorder from '@/components/voice-recorder';
 import RecentCases from '@/components/recent-cases';
 import type { DengueCase } from '@/lib/types';
 import { MOCK_CASES } from '@/lib/data';
+import Chatbot from '@/components/chatbot';
 
 export default function NotificationPage() {
   const [cases, setCases] = useState<DengueCase[]>(MOCK_CASES);
@@ -21,6 +22,7 @@ export default function NotificationPage() {
       <aside className="lg:col-span-1 lg:sticky lg:top-6">
         <RecentCases cases={cases} />
       </aside>
+      <Chatbot />
     </div>
   );
 }

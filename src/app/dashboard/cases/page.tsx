@@ -15,6 +15,8 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { User, Calendar, Stethoscope, FlaskConical, AlertTriangle, Search, FileText } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import Chatbot from '@/components/chatbot';
+
 
 export default function CasesPage() {
   const [cases, setCases] = useState<DengueCase[]>(MOCK_CASES);
@@ -80,7 +82,7 @@ export default function CasesPage() {
 
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full relative">
       <header className="mb-6">
         <h1 className="text-3xl font-bold tracking-tight">Historial de Casos</h1>
         <p className="text-muted-foreground">Revisa, gestiona y actualiza los registros de casos de Dengue.</p>
@@ -216,6 +218,7 @@ export default function CasesPage() {
           </DialogContent>
         </Dialog>
       )}
+      <Chatbot />
     </div>
   );
 }

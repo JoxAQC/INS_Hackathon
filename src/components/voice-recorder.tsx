@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef, useCallback, useEffect } from 'react';
-import { Mic, MicOff, AlertTriangle, Loader2, Save, Send } from 'lucide-react';
+import { Mic, MicOff, AlertTriangle, Loader2, Save, Send, Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
@@ -11,6 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import { recordDengueCase } from '@/ai/flows/voice-based-case-entry';
 import type { DengueCase, MedicalRecord } from '@/lib/types';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 const SpeechRecognition =
   (typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition));
@@ -18,6 +19,34 @@ const SpeechRecognition =
 interface VoiceRecorderProps {
   onNewCase: (newCase: DengueCase) => void;
 }
+
+const medicalRecordFields: { key: keyof MedicalRecord, label: string, tooltip: string }[] = [
+    { key: 'id_caso', label: 'ID del Caso', tooltip: 'Identificador único para el caso, generado temporalmente.' },
+    { key: 'nombres_apellidos', label: 'Nombres y Apellidos', tooltip: 'Nombre completo del paciente.' },
+    { key: 'documento_identidad', label: 'Documento de Identidad', tooltip: 'DNI, pasaporte u otro documento de identidad.' },
+    { key: 'provincia_residencia', label: 'Provincia de Residencia', tooltip: 'Provincia donde reside el paciente.' },
+    { key: 'distrito_residencia', label: 'Distrito de Residencia', tooltip: 'Distrito donde reside el paciente.' },
+    { key: 'direccion_residencia', label: 'Dirección de Residencia', tooltip: 'Dirección completa del paciente.' },
+    { key: 'diagnostico_cie10', label: 'Diagnóstico CIE-10', tooltip: 'Código de diagnóstico según la Clasificación Internacional de Enfermedades.' },
+    { key: 'fecha_inicio_sintomas', label: 'Fecha de Inicio de Síntomas', tooltip: 'Fecha en que comenzaron los síntomas (YYYY-MM-DD).' },
+    { key: 'fecha_notificacion_clinica', label: 'Fecha de Notificación', tooltip: 'Fecha en que se notificó el caso (YYYY-MM-DD).' },
+    { key: 'notificacion_inmediata_prioridad', label: 'Prioridad de Notificación', tooltip: 'Indica si la notificación es de alta prioridad.' },
+    { key: 'estado_actual_caso', label: 'Estado Actual del Caso', tooltip: 'Estado actual del caso (ej. preliminar, confirmado).' },
+    { key: 'usuario_notificador_id', label: 'ID del Notificador', tooltip: 'Identificador del personal de salud que notifica.' },
+];
+
+const renderTooltip = (text: string) => (
+    <TooltipProvider>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Info className="h-4 w-4 text-muted-foreground cursor-help" />
+        </TooltipTrigger>
+        <TooltipContent>
+          <p>{text}</p>
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+);
 
 export default function VoiceRecorder({ onNewCase }: VoiceRecorderProps) {
   const [isRecording, setIsRecording] = useState(false);
@@ -219,8 +248,8 @@ export default function VoiceRecorder({ onNewCase }: VoiceRecorderProps) {
     <div className="space-y-6">
       <Card className="w-full">
         <CardHeader>
-          <CardTitle>Registro de Nuevo Caso de Dengue</CardTitle>
-          <CardDescription>Presiona el micrófono para comenzar a grabar los detalles del paciente.</CardDescription>
+          <CardTitle>Ficha de Notificación Rápida</CardTitle>
+          <CardDescription>Presiona el micrófono para registrar un nuevo caso de Dengue usando tu voz.</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col items-center gap-6">
           <Button
@@ -258,7 +287,7 @@ export default function VoiceRecorder({ onNewCase }: VoiceRecorderProps) {
           <CardFooter>
             <Button onClick={handleProcessAudio} className="w-full" disabled={isProcessing}>
               {isProcessing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
-              Procesar Audio
+              Procesar con IA y Llenar Ficha
             </Button>
           </CardFooter>
         )}
@@ -276,17 +305,20 @@ export default function VoiceRecorder({ onNewCase }: VoiceRecorderProps) {
       {medicalRecord && (
         <Card>
           <CardHeader>
-            <CardTitle>Ficha Médica Preliminar</CardTitle>
+            <CardTitle>Ficha de Notificación Editable</CardTitle>
             <CardDescription>Verifica y edita la información extraída por la IA antes de guardar.</CardDescription>
           </CardHeader>
           <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {Object.entries(medicalRecord).map(([key, value]) => (
+            {medicalRecordFields.map(({key, label, tooltip}) => (
               <div className="space-y-1.5" key={key}>
-                <Label htmlFor={key} className="text-xs font-medium capitalize text-muted-foreground">{key.replace(/_/g, ' ')}</Label>
+                <div className="flex items-center gap-2">
+                    <Label htmlFor={key} className="text-xs font-medium capitalize text-muted-foreground">{label}</Label>
+                    {renderTooltip(tooltip)}
+                </div>
                 <Input
                   id={key}
-                  value={value || ''}
-                  onChange={(e) => handleMedicalRecordChange(key as keyof MedicalRecord, e.target.value)}
+                  value={medicalRecord[key] || ''}
+                  onChange={(e) => handleMedicalRecordChange(key, e.target.value)}
                 />
               </div>
             ))}
@@ -294,7 +326,7 @@ export default function VoiceRecorder({ onNewCase }: VoiceRecorderProps) {
           <CardFooter>
             <Button onClick={handleSaveRecord} className="w-full bg-blue-600 hover:bg-blue-700">
               <Save className="mr-2 h-4 w-4" />
-              Guardar Ficha
+              Guardar Ficha de Notificación
             </Button>
           </CardFooter>
         </Card>
