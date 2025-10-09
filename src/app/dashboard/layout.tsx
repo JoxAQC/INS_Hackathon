@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, FileText, Mic, History } from 'lucide-react';
+import { Home, FileText, Mic, History, User } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -25,6 +25,7 @@ const navItems = [
   { href: '/dashboard/investigation', icon: FileText, label: 'Ficha de Investigación' },
   { href: '/dashboard/notification', icon: Mic, label: 'Ficha de Notificación' },
   { href: '/dashboard/cases', icon: History, label: 'Historial de Casos' },
+  { href: '/dashboard/profile', icon: User, label: 'Perfil' },
 ];
 
 export default function DashboardLayout({

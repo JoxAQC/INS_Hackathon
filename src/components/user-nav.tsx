@@ -12,6 +12,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { User, Settings, LogOut } from 'lucide-react';
 
 export function UserNav() {
   return (
@@ -35,17 +36,22 @@ export function UserNav() {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
+          <Link href="/dashboard/profile">
+            <DropdownMenuItem>
+              <User className="mr-2 h-4 w-4" />
+              <span>Perfil</span>
+            </DropdownMenuItem>
+          </Link>
           <DropdownMenuItem>
-            Perfil
-          </DropdownMenuItem>
-          <DropdownMenuItem>
-            Configuración
+            <Settings className="mr-2 h-4 w-4" />
+            <span>Configuración</span>
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <Link href="/login">
           <DropdownMenuItem>
-            Cerrar Sesión
+            <LogOut className="mr-2 h-4 w-4" />
+            <span>Cerrar Sesión</span>
           </DropdownMenuItem>
         </Link>
       </DropdownMenuContent>
