@@ -79,6 +79,33 @@ export const ClinicalInvestigation_ResidenceDataSchema = z.object({
 
 export type ClinicalInvestigation_ResidenceData = z.infer<typeof ClinicalInvestigation_ResidenceDataSchema>;
 
+export const TravelHistorySchema = z.object({
+  pais: z.string().describe("País visitado en las últimas 2 semanas."),
+  departamento: z.string().describe("Departamento visitado."),
+  provincia: z.string().describe("Provincia visitada."),
+  distrito: z.string().describe("Distrito visitado."),
+  localidad: z.string().describe("Localidad visitada."),
+  direccion: z.string().describe("Dirección de la estadía."),
+  fecha_permanencia: z.string().describe("Rango de fechas de la estadía (ej. 'YYYY-MM-DD a YYYY-MM-DD')."),
+});
+
+export const ClinicalInvestigation_EpidemiologicalHistorySchema = z.object({
+  travel_history: z.array(TravelHistorySchema).optional().describe("Lugares donde el paciente estuvo en las últimas 2 semanas."),
+  caso_autoctono: z.enum(['Sí', 'No']).optional().describe("¿El contagio ocurrió donde vive?"),
+  caso_importado_nacional: z.enum(['Sí', 'No']).optional().describe("¿Se contagió en otra región del país?"),
+  caso_importado_internacional: z.enum(['Sí', 'No']).optional().describe("¿Se contagió en otro país?"),
+  tuvo_dengue_anteriormente: z.enum(['Sí', 'No']).optional().describe("¿Tuvo dengue antes?"),
+  ano_dengue_anterior: z.string().describe("Año en que tuvo dengue."),
+  recibio_vacuna_antiamarilica: z.enum(['Sí', 'No']).optional().describe("¿Vacunado contra fiebre amarilla?"),
+  ano_vacunacion_antiamarilica: z.string().describe("Año de vacunación."),
+  tiene_comorbilidad: z.enum(['Sí', 'No']).optional().describe("¿Tiene otras enfermedades?"),
+  comorbilidades: z.string().describe("Especificar comorbilidades (Hipertensión, Obesidad, Diabetes, Otros)."),
+  acudio_otro_establecimiento: z.enum(['Sí', 'No']).optional().describe("¿Acudió a otro centro de salud antes?"),
+});
+
+export type ClinicalInvestigation_EpidemiologicalHistory = z.infer<typeof ClinicalInvestigation_EpidemiologicalHistorySchema>;
+
+
 export type DengueCase = {
   id: string;
   patientName: string;

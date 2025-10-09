@@ -11,23 +11,27 @@ import { useToast } from '@/hooks/use-toast';
 import {
   ClinicalInvestigation_GeneralDataSchema, type ClinicalInvestigation_GeneralData, HealthInstitutionEnum,
   ClinicalInvestigation_PatientDataSchema, type ClinicalInvestigation_PatientData,
-  ClinicalInvestigation_ResidenceDataSchema, type ClinicalInvestigation_ResidenceData
+  ClinicalInvestigation_ResidenceDataSchema, type ClinicalInvestigation_ResidenceData,
+  ClinicalInvestigation_EpidemiologicalHistorySchema, type ClinicalInvestigation_EpidemiologicalHistory
 } from '@/lib/types';
 import { processGeneralData } from '@/ai/flows/process-general-data';
 import { processPatientData } from '@/ai/flows/process-patient-data';
 import { processResidenceData } from '@/ai/flows/process-residence-data';
+import { processEpidemiologicalData } from '@/ai/flows/process-epidemiological-data';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import InvestigationSection from './investigation-section';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { Info } from 'lucide-react';
+import { Info, PlusCircle } from 'lucide-react';
+import { Textarea } from './ui/textarea';
 
 const formSchema = z.object({
   generalData: ClinicalInvestigation_GeneralDataSchema,
   patientData: ClinicalInvestigation_PatientDataSchema,
   residenceData: ClinicalInvestigation_ResidenceDataSchema,
+  epidemiologicalHistory: ClinicalInvestigation_EpidemiologicalHistorySchema,
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -77,6 +81,12 @@ export default function ClinicalInvestigationForm() {
         agrupamiento_humano: '',
         nombre_agrupamiento_humano: '',
         sector: '',
+      },
+      epidemiologicalHistory: {
+        travel_history: [],
+        ano_dengue_anterior: '',
+        ano_vacunacion_antiamarilica: '',
+        comorbilidades: '',
       }
     },
   });
@@ -143,6 +153,26 @@ export default function ClinicalInvestigationForm() {
     }
   };
 
+  const handleProcessEpidemiologicalData = async (transcription: string) => {
+    try {
+      const result = await processEpidemiologicalData({ transcription });
+       Object.entries(result).forEach(([key, value]) => {
+        setValue(`epidemiologicalHistory.${key as keyof ClinicalInvestigation_EpidemiologicalHistory}`, value);
+      });
+      toast({
+        title: 'Datos procesados',
+        description: 'La IA ha rellenado los campos de Antecedentes Epidemiológicos. Por favor, verifica la información.',
+      });
+    } catch (error) {
+      console.error('Error processing epidemiological data:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Error de procesamiento',
+        description: 'No se pudieron procesar los antecedentes epidemiológicos con la IA.',
+      });
+    }
+  };
+
 
   const onSubmit = (data: FormValues) => {
     console.log('Form data submitted:', data);
@@ -152,8 +182,8 @@ export default function ClinicalInvestigationForm() {
     });
   };
 
-  const totalSections = 3;
-  const sectionTitles = ["Datos Generales", "Datos del Paciente", "Residencia Actual del Paciente"];
+  const totalSections = 4;
+  const sectionTitles = ["Datos Generales", "Datos del Paciente", "Residencia Actual", "Antecedentes Epidemiológicos"];
 
   const renderTooltip = (text: string) => (
     <TooltipProvider>
@@ -559,6 +589,82 @@ export default function ClinicalInvestigationForm() {
                 </div>
               </InvestigationSection>
             )}
+
+            {currentSection === 3 && (
+              <InvestigationSection
+                title="Antecedentes Epidemiológicos"
+                description="Dícta o ingresa manualmente los antecedentes epidemiológicos del paciente."
+                onProcessAudio={handleProcessEpidemiologicalData}
+              >
+                <div className="space-y-6 pt-4">
+                    <div className="space-y-2">
+                        <div className="flex items-center gap-2">
+                            <h4 className="font-medium">¿Dónde estuvo en las últimas dos semanas (14 días) antes de enfermar?</h4>
+                            {renderTooltip("Detallar todos los lugares donde el paciente estuvo los 14 días previos al inicio de los síntomas.")}
+                        </div>
+                         <div className="p-4 border rounded-md space-y-4 bg-slate-50/50">
+                            <p className="text-sm text-muted-foreground">Añade uno o más lugares visitados por el paciente.</p>
+                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                <FormField control={form.control} name="epidemiologicalHistory.travel_history.0.pais" render={({ field }) => (<FormItem><div className="flex items-center gap-2"><FormLabel>País</FormLabel>{renderTooltip("País o países donde el paciente estuvo durante esos 14 días.")}</div><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                                <FormField control={form.control} name="epidemiologicalHistory.travel_history.0.departamento" render={({ field }) => (<FormItem><div className="flex items-center gap-2"><FormLabel>Departamento</FormLabel>{renderTooltip("Departamento o región (por ejemplo: Loreto, Cusco).")}</div><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                                <FormField control={form.control} name="epidemiologicalHistory.travel_history.0.provincia" render={({ field }) => (<FormItem><div className="flex items-center gap-2"><FormLabel>Provincia</FormLabel>{renderTooltip("Provincia dentro del departamento visitado.")}</div><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                                <FormField control={form.control} name="epidemiologicalHistory.travel_history.0.distrito" render={({ field }) => (<FormItem><div className="flex items-center gap-2"><FormLabel>Distrito</FormLabel>{renderTooltip("Distrito dentro de la provincia visitada.")}</div><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                                <FormField control={form.control} name="epidemiologicalHistory.travel_history.0.localidad" render={({ field }) => (<FormItem><div className="flex items-center gap-2"><FormLabel>Localidad</FormLabel>{renderTooltip("Pueblo, centro poblado o ciudad específica donde estuvo.")}</div><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                                <FormField control={form.control} name="epidemiologicalHistory.travel_history.0.direccion" render={({ field }) => (<FormItem><div className="flex items-center gap-2"><FormLabel>Dirección</FormLabel>{renderTooltip("Dirección exacta o aproximada del lugar (si se conoce).")}</div><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                                <FormField control={form.control} name="epidemiologicalHistory.travel_history.0.fecha_permanencia" render={({ field }) => (<FormItem className="lg:col-span-3"><div className="flex items-center gap-2"><FormLabel>Fecha de Permanencia</FormLabel>{renderTooltip("Indicar desde qué día hasta qué día estuvo en cada lugar (ej. desde 01/05/2025 hasta 10/05/2025).")}</div><FormControl><Input placeholder="YYYY-MM-DD a YYYY-MM-DD" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                             </div>
+                             <Button type="button" variant="outline" size="sm" className="mt-2"><PlusCircle className="mr-2 h-4 w-4" />Añadir otro lugar</Button>
+                         </div>
+                    </div>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <FormField control={form.control} name="epidemiologicalHistory.caso_autoctono" render={({ field }) => (
+                            <FormItem><div className="flex items-center gap-2"><FormLabel>Caso Autóctono</FormLabel>{renderTooltip("Marcar “Sí” si el contagio ocurrió en el mismo lugar donde vive, “No” si se contagió en otro sitio.")}</div>
+                                <FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex space-x-4"><FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="Sí" /></FormControl><FormLabel className="font-normal">Sí</FormLabel></FormItem><FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="font-normal">No</FormLabel></FormItem></RadioGroup></FormControl>
+                            </FormItem>
+                        )} />
+                        <FormField control={form.control} name="epidemiologicalHistory.caso_importado_nacional" render={({ field }) => (
+                            <FormItem><div className="flex items-center gap-2"><FormLabel>Caso Importado Nacional</FormLabel>{renderTooltip("Marcar si el paciente se contagió en otra región del mismo país (por ejemplo, vive en Cusco pero se contagió en Piura).")}</div>
+                                <FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex space-x-4"><FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="Sí" /></FormControl><FormLabel className="font-normal">Sí</FormLabel></FormItem><FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="font-normal">No</FormLabel></FormItem></RadioGroup></FormControl>
+                            </FormItem>
+                        )} />
+                        <FormField control={form.control} name="epidemiologicalHistory.caso_importado_internacional" render={({ field }) => (
+                            <FormItem><div className="flex items-center gap-2"><FormLabel>Caso Importado Internacional</FormLabel>{renderTooltip("Marcar si el paciente se contagió en otro país (por ejemplo, viajó a Brasil y se enfermó allí).")}</div>
+                                <FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex space-x-4"><FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="Sí" /></FormControl><FormLabel className="font-normal">Sí</FormLabel></FormItem><FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="font-normal">No</FormLabel></FormItem></RadioGroup></FormControl>
+                            </FormItem>
+                        )} />
+                        <FormField control={form.control} name="epidemiologicalHistory.tuvo_dengue_anteriormente" render={({ field }) => (
+                            <FormItem><div className="flex items-center gap-2"><FormLabel>Tuvo dengue anteriormente</FormLabel>{renderTooltip("Indica si ya tuvo dengue antes. Sirve para evaluar riesgo de reinfección.")}</div>
+                                <FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex space-x-4"><FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="Sí" /></FormControl><FormLabel className="font-normal">Sí</FormLabel></FormItem><FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="font-normal">No</FormLabel></FormItem></RadioGroup></FormControl>
+                            </FormItem>
+                        )} />
+                        <FormField control={form.control} name="epidemiologicalHistory.ano_dengue_anterior" render={({ field }) => (<FormItem><div className="flex items-center gap-2"><FormLabel>Año</FormLabel>{renderTooltip("Año en que tuvo dengue anteriormente (si aplica).")}</div><FormControl><Input placeholder="YYYY" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                        <FormField control={form.control} name="epidemiologicalHistory.recibio_vacuna_antiamarilica" render={({ field }) => (
+                            <FormItem><div className="flex items-center gap-2"><FormLabel>Recibió vacuna antiamarílica</FormLabel>{renderTooltip("Marcar si ha recibido la vacuna contra la fiebre amarilla.")}</div>
+                                <FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex space-x-4"><FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="Sí" /></FormControl><FormLabel className="font-normal">Sí</FormLabel></FormItem><FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="font-normal">No</FormLabel></FormItem></RadioGroup></FormControl>
+                            </FormItem>
+                        )} />
+                        <FormField control={form.control} name="epidemiologicalHistory.ano_vacunacion_antiamarilica" render={({ field }) => (<FormItem><div className="flex items-center gap-2"><FormLabel>Año de vacunación</FormLabel>{renderTooltip("Indicar el año exacto o aproximado en que se aplicó la vacuna antiamarílica.")}</div><FormControl><Input placeholder="YYYY" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                         <FormField control={form.control} name="epidemiologicalHistory.tiene_comorbilidad" render={({ field }) => (
+                            <FormItem><div className="flex items-center gap-2"><FormLabel>Tiene Comorbilidad</FormLabel>{renderTooltip("Marcar “Sí” si el paciente tiene alguna enfermedad adicional (como diabetes, hipertensión, etc.).")}</div>
+                                <FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex space-x-4"><FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="Sí" /></FormControl><FormLabel className="font-normal">Sí</FormLabel></FormItem><FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="font-normal">No</FormLabel></FormItem></RadioGroup></FormControl>
+                            </FormItem>
+                        )} />
+                         <FormField control={form.control} name="epidemiologicalHistory.comorbilidades" render={({ field }) => (
+                            <FormItem className="lg:col-span-2"><div className="flex items-center gap-2"><FormLabel>¿Cuál?</FormLabel>{renderTooltip("Especificar las comorbilidades existentes: Hipertensión arterial, Obesidad, Diabetes, Otros.")}</div>
+                                <FormControl><Textarea placeholder="Ej: Hipertensión, Diabetes..." {...field} /></FormControl><FormMessage />
+                            </FormItem>
+                         )} />
+                        <FormField control={form.control} name="epidemiologicalHistory.acudio_otro_establecimiento" render={({ field }) => (
+                            <FormItem className="lg:col-span-3"><div className="flex items-center gap-2"><FormLabel>¿Antes de acudir al establecimiento actual, usted acudió a otro establecimiento?</FormLabel>{renderTooltip("Indica si el paciente buscó atención médica en otro centro antes de llegar al actual.")}</div>
+                                <FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex space-x-4"><FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="Sí" /></FormControl><FormLabel className="font-normal">Sí</FormLabel></FormItem><FormItem className="flex items-center space-x-2 space-y-0"><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="font-normal">No</FormLabel></FormItem></RadioGroup></FormControl>
+                            </FormItem>
+                        )} />
+                    </div>
+                </div>
+              </InvestigationSection>
+            )}
+
           </CardContent>
           <CardFooter className="flex justify-between">
             {currentSection > 0 ? (
