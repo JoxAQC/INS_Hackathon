@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useToast } from '@/hooks/use-toast';
-import { User, Mail, Phone, Briefcase, Save, Camera } from 'lucide-react';
+import { User, Mail, Phone, Briefcase, Save, Camera, Activity } from 'lucide-react';
 import Chatbot from '@/components/chatbot';
 
 export default function ProfilePage() {
@@ -47,7 +47,7 @@ export default function ProfilePage() {
               <AvatarImage src={userData.avatar} alt="Foto de perfil" />
               <AvatarFallback className="text-4xl">
                 {userData.name.split(' ').map(n => n[0]).join('')}
-              </VatarFallback>
+              </AvatarFallback>
             </Avatar>
             {isEditing && (
               <Button size="icon" className="absolute bottom-1 right-1 rounded-full h-10 w-10">
