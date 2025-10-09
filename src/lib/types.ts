@@ -40,6 +40,24 @@ export const ClinicalInvestigation_GeneralDataSchema = z.object({
 
 export type ClinicalInvestigation_GeneralData = z.infer<typeof ClinicalInvestigation_GeneralDataSchema>;
 
+export const ClinicalInvestigation_PatientDataSchema = z.object({
+    dni_pasaporte_cedula: z.string().describe("Número del documento de identidad del paciente."),
+    nacionalidad: z.string().describe("País de origen o ciudadanía del paciente."),
+    telefono: z.string().describe("Número telefónico de contacto del paciente."),
+    historia_clinica: z.string().describe("Número de historia clínica del establecimiento (si existe)."),
+    apellidos_nombres: z.string().describe("Apellido paterno, apellido materno y nombres completos del paciente."),
+    fecha_nacimiento: z.string().describe("Día, mes y año de nacimiento (formato YYYY-MM-DD)."),
+    edad: z.string().describe("Edad actual del paciente en años."),
+    genero: z.enum(['M', 'F']).optional().describe("Género del paciente ('M' para masculino, 'F' para femenino)."),
+    ocupacion: z.string().describe("Trabajo o actividad que realiza (ej. estudiante, comerciante, agricultor)."),
+    etnia: z.string().describe("Grupo étnico al que pertenece (ej. quechua, aimara, mestizo, afroperuano)."),
+    gestante: z.enum(['Sí', 'No']).optional().describe("Indica si la paciente está embarazada ('Sí' o 'No')."),
+    edad_gestacional_semanas: z.string().describe("Número de semanas de embarazo (solo si es gestante)."),
+    fecha_ultima_regla: z.string().describe("Día, mes y año de la última menstruación (formato YYYY-MM-DD)."),
+});
+
+export type ClinicalInvestigation_PatientData = z.infer<typeof ClinicalInvestigation_PatientDataSchema>;
+
 
 export type DengueCase = {
   id: string;
