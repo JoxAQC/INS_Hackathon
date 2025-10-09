@@ -149,6 +149,24 @@ export const ClinicalInvestigation_ClinicalDataSchema = z.object({
 
 export type ClinicalInvestigation_ClinicalData = z.infer<typeof ClinicalInvestigation_ClinicalDataSchema>;
 
+export const LabResultEnum = z.enum(['Positivo', 'Negativo', 'Pendiente']);
+
+export const LabTestSchema = z.object({
+    resultado: LabResultEnum.optional(),
+    fecha_resultado: z.string().optional().describe("Fecha del resultado (YYYY-MM-DD)."),
+});
+
+export const ClinicalInvestigation_LabExamsSchema = z.object({
+  ns1: LabTestSchema.optional(),
+  igm: LabTestSchema.optional(),
+  igg: LabTestSchema.optional(),
+  pcr: LabTestSchema.optional(),
+  orina: LabTestSchema.optional(),
+  resultado_serotipo: z.string().optional().describe("Resultado del serotipo (DENV-1, DENV-2, DENV-3, DENV-4)."),
+});
+
+export type ClinicalInvestigation_LabExams = z.infer<typeof ClinicalInvestigation_LabExamsSchema>;
+
 
 export type DengueCase = {
   id: string;

@@ -14,12 +14,14 @@ import {
   ClinicalInvestigation_ResidenceDataSchema, type ClinicalInvestigation_ResidenceData,
   ClinicalInvestigation_EpidemiologicalHistorySchema, type ClinicalInvestigation_EpidemiologicalHistory,
   ClinicalInvestigation_ClinicalDataSchema, type ClinicalInvestigation_ClinicalData,
+  ClinicalInvestigation_LabExamsSchema, type ClinicalInvestigation_LabExams, LabResultEnum,
 } from '@/lib/types';
 import { processGeneralData } from '@/ai/flows/process-general-data';
 import { processPatientData } from '@/ai/flows/process-patient-data';
 import { processResidenceData } from '@/ai/flows/process-residence-data';
 import { processEpidemiologicalData } from '@/ai/flows/process-epidemiological-data';
 import { processClinicalData } from '@/ai/flows/process-clinical-data';
+import { processLabData } from '@/ai/flows/process-lab-data';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -37,6 +39,7 @@ const formSchema = z.object({
   residenceData: ClinicalInvestigation_ResidenceDataSchema,
   epidemiologicalHistory: ClinicalInvestigation_EpidemiologicalHistorySchema,
   clinicalData: ClinicalInvestigation_ClinicalDataSchema,
+  labExams: ClinicalInvestigation_LabExamsSchema,
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -74,6 +77,14 @@ const severitySignFields: { name: keyof ClinicalInvestigation_ClinicalData, labe
     { name: 'gravedad_dificultad_respiratoria', label: 'Síndrome de dificultad respiratoria', tooltip: 'Causado por acumulación de líquido en los pulmones.' },
     { name: 'gravedad_sangrado_grave', label: 'Sangrado grave', tooltip: 'Hemorragias digestivas, pulmonares, etc. que ponen en riesgo la vida.' },
     { name: 'gravedad_compromiso_organos', label: 'Compromiso grave de órganos', tooltip: 'Daño severo en hígado (hepatitis), riñón (insuficiencia renal), cerebro (encefalitis) o corazón (miocarditis).' },
+];
+
+const labTestFields: { name: keyof ClinicalInvestigation_LabExams, label: string, tooltip: string }[] = [
+    { name: 'ns1', label: 'NS1', tooltip: 'Prueba rápida para detectar la proteína NS1 del virus del dengue. Es más efectiva en los primeros 5 días de síntomas.' },
+    { name: 'igm', label: 'IgM', tooltip: 'Detecta anticuerpos IgM, que aparecen a partir del 5º día. Indica una infección reciente.' },
+    { name: 'igg', label: 'IgG', tooltip: 'Detecta anticuerpos IgG, que indican una infección pasada o una reinfección (cuando suben rápidamente).' },
+    { name: 'pcr', label: 'PCR', tooltip: 'Prueba molecular (Reacción en Cadena de la Polimerasa) que detecta el material genético del virus. Muy precisa en los primeros días.' },
+    { name: 'orina', label: 'Orina', tooltip: 'Prueba en orina para detectar el virus. Menos común que las pruebas de sangre.' },
 ];
 
 
@@ -129,7 +140,10 @@ export default function ClinicalInvestigationForm() {
         ano_vacunacion_antiamarilica: '',
         comorbilidades: '',
       },
-      clinicalData: {}
+      clinicalData: {},
+      labExams: {
+        resultado_serotipo: '',
+      }
     },
   });
 
@@ -235,6 +249,31 @@ export default function ClinicalInvestigationForm() {
     }
   };
 
+  const handleProcessLabData = async (transcription: string) => {
+    try {
+      const result = await processLabData({ transcription });
+      Object.entries(result).forEach(([key, value]) => {
+        if(key === 'resultado_serotipo') {
+            setValue(`labExams.resultado_serotipo`, value);
+        } else {
+            setValue(`labExams.${key as keyof Omit<ClinicalInvestigation_LabExams, 'resultado_serotipo'>}.resultado`, value.resultado);
+            setValue(`labExams.${key as keyof Omit<ClinicalInvestigation_LabExams, 'resultado_serotipo'>}.fecha_resultado`, value.fecha_resultado);
+        }
+      });
+      toast({
+        title: 'Datos procesados',
+        description: 'La IA ha rellenado los campos de Exámenes de Laboratorio. Por favor, verifica la información.',
+      });
+    } catch (error) {
+      console.error('Error processing lab data:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Error de procesamiento',
+        description: 'No se pudieron procesar los exámenes de laboratorio con la IA.',
+      });
+    }
+  };
+
 
   const onSubmit = (data: FormValues) => {
     console.log('Form data submitted:', data);
@@ -244,8 +283,8 @@ export default function ClinicalInvestigationForm() {
     });
   };
 
-  const totalSections = 5;
-  const sectionTitles = ["Datos Generales", "Datos del Paciente", "Residencia Actual", "Antecedentes Epidemiológicos", "Datos Clínicos"];
+  const totalSections = 6;
+  const sectionTitles = ["Datos Generales", "Datos del Paciente", "Residencia Actual", "Antecedentes Epidemiológicos", "Datos Clínicos", "Exámenes de Laboratorio"];
 
   const renderTooltip = (text: string) => (
     <TooltipProvider>
@@ -890,6 +929,85 @@ export default function ClinicalInvestigationForm() {
                         </div>
                     </div>
 
+                </div>
+              </InvestigationSection>
+            )}
+            {currentSection === 5 && (
+              <InvestigationSection
+                title="Exámenes de Laboratorio"
+                description="Dícta o ingresa manualmente los resultados de las pruebas de laboratorio."
+                onProcessAudio={handleProcessLabData}
+              >
+                <div className="space-y-8 pt-4">
+                  <div>
+                    <h4 className="font-medium mb-4">Pruebas Solicitadas</h4>
+                    <div className="space-y-6">
+                      {labTestFields.map((test) => (
+                        <div key={test.name} className="p-4 border rounded-md bg-slate-50/50">
+                          <div className="flex items-center gap-2 mb-4">
+                            <h5 className="font-medium">{test.label}</h5>
+                            {renderTooltip(test.tooltip)}
+                          </div>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                             <FormField
+                                control={form.control}
+                                name={`labExams.${test.name}.resultado`}
+                                render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Resultado</FormLabel>
+                                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                    <FormControl>
+                                        <SelectTrigger>
+                                        <SelectValue placeholder="Seleccionar resultado..." />
+                                        </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent>
+                                        {LabResultEnum.options.map((option) => (
+                                            <SelectItem key={option} value={option}>{option}</SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                    </Select>
+                                    <FormMessage />
+                                </FormItem>
+                                )}
+                            />
+                            <FormField
+                              control={form.control}
+                              name={`labExams.${test.name}.fecha_resultado`}
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>Fecha de Resultado</FormLabel>
+                                  <FormControl>
+                                    <Input placeholder="YYYY-MM-DD" {...field} />
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  
+                  <Separator />
+
+                  <div>
+                     <FormField
+                        control={form.control}
+                        name="labExams.resultado_serotipo"
+                        render={({ field }) => (
+                        <FormItem>
+                            <div className="flex items-center gap-2">
+                                <FormLabel>Resultado de Serotipo</FormLabel>
+                                {renderTooltip("Si se identificó el tipo de virus (DENV-1, 2, 3 o 4).")}
+                            </div>
+                            <FormControl><Input placeholder="Ej: DENV-1" {...field} /></FormControl>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                  </div>
                 </div>
               </InvestigationSection>
             )}
