@@ -103,7 +103,8 @@ export default function VoiceRecorder({ onNewCase }: VoiceRecorderProps) {
 
       recognitionRef.current.onresult = (event) => {
         let interim_transcript = '';
-        for (let i = event.resultIndex; i < event.results.length; ++i) {
+        finalTranscriptRef.current = '';
+        for (let i = 0; i < event.results.length; ++i) {
           if (event.results[i].isFinal) {
             finalTranscriptRef.current += event.results[i][0].transcript;
           } else {
@@ -142,7 +143,6 @@ export default function VoiceRecorder({ onNewCase }: VoiceRecorderProps) {
   
   const handleProcessAudio = useCallback(async () => {
     if (audioChunksRef.current.length === 0) {
-       // If there's transcription but no audio, use the transcription.
       if (transcription) {
         toast({
           variant: "destructive",
@@ -179,7 +179,6 @@ export default function VoiceRecorder({ onNewCase }: VoiceRecorderProps) {
         }
 
         setMedicalRecord(recordOutput.medicalRecord);
-        // Use the more accurate transcription from the server if available
         if (recordOutput.transcription) {
           setTranscription(recordOutput.transcription);
         }
@@ -207,7 +206,7 @@ export default function VoiceRecorder({ onNewCase }: VoiceRecorderProps) {
       dni: medicalRecord.documento_identidad || 'N/A',
       date: new Date().toISOString(),
       symptoms: 'Ver transcripción',
-      severity: 'Pendiente', // Or derive from diagnosis
+      severity: 'Pendiente', 
       transcription: transcription,
       age: 0, 
       medicalRecord: medicalRecord
@@ -231,7 +230,6 @@ export default function VoiceRecorder({ onNewCase }: VoiceRecorderProps) {
     }
   };
   
-  // Cleanup on unmount
   useEffect(() => {
     return () => {
       if (recognitionRef.current) {
@@ -283,7 +281,7 @@ export default function VoiceRecorder({ onNewCase }: VoiceRecorderProps) {
             </Alert>
           )}
         </CardContent>
-        {hasRecorded && !isProcessing && !medicalRecord && (
+        {(hasRecorded || transcription) && !isProcessing && !medicalRecord && (
           <CardFooter>
             <Button onClick={handleProcessAudio} className="w-full" disabled={isProcessing}>
               {isProcessing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
@@ -312,7 +310,7 @@ export default function VoiceRecorder({ onNewCase }: VoiceRecorderProps) {
             {medicalRecordFields.map(({key, label, tooltip}) => (
               <div className="space-y-1.5" key={key}>
                 <div className="flex items-center gap-2">
-                    <Label htmlFor={key} className="text-xs font-medium capitalize text-muted-foreground">{label}</Label>
+                    <Label htmlFor={key}>{label}</Label>
                     {renderTooltip(tooltip)}
                 </div>
                 <Input
