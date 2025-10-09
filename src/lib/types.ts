@@ -105,6 +105,27 @@ export const ClinicalInvestigation_EpidemiologicalHistorySchema = z.object({
 
 export type ClinicalInvestigation_EpidemiologicalHistory = z.infer<typeof ClinicalInvestigation_EpidemiologicalHistorySchema>;
 
+export const ClinicalInvestigation_ClinicalDataSchema = z.object({
+  fecha_inicio_sintomas: z.string().optional().describe("Fecha de inicio de los síntomas (YYYY-MM-DD)."),
+  fecha_toma_primera_muestra: z.string().optional().describe("Fecha de toma de la primera muestra (YYYY-MM-DD)."),
+  fecha_toma_segunda_muestra: z.string().optional().describe("Fecha de toma de la segunda muestra (YYYY-MM-DD)."),
+  fecha_evaluacion_medica: z.string().optional().describe("Fecha de la evaluación médica (YYYY-MM-DD)."),
+  sintoma_fiebre: z.boolean().optional().describe("Presencia de fiebre (≤ 7 días de evolución)."),
+  sintoma_artralgias_mialgias: z.boolean().optional().describe("Presencia de artralgias y mialgias."),
+  sintoma_cefalea: z.boolean().optional().describe("Presencia de cefalea."),
+  sintoma_dolor_ocular_retroocular: z.boolean().optional().describe("Presencia de dolor ocular o retroocular."),
+  sintoma_dolor_lumbar_toracico: z.boolean().optional().describe("Presencia de dolor lumbar o torácico."),
+  sintoma_nauseas: z.boolean().optional().describe("Presencia de náuseas."),
+  sintoma_vomitos: z.boolean().optional().describe("Presencia de vómitos."),
+  sintoma_rash_exantema: z.boolean().optional().describe("Presencia de rash o exantema."),
+  sintoma_prurito: z.boolean().optional().describe("Presencia de prurito."),
+  sintoma_conjuntivitis_no_purulenta: z.boolean().optional().describe("Presencia de conjuntivitis no purulenta."),
+  sintoma_fotofobia: z.boolean().optional().describe("Presencia de fotofobia."),
+  sintoma_edema_articular: z.boolean().optional().describe("Presencia de edema articular."),
+});
+
+export type ClinicalInvestigation_ClinicalData = z.infer<typeof ClinicalInvestigation_ClinicalDataSchema>;
+
 
 export type DengueCase = {
   id: string;

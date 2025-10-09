@@ -12,29 +12,50 @@ import {
   ClinicalInvestigation_GeneralDataSchema, type ClinicalInvestigation_GeneralData, HealthInstitutionEnum,
   ClinicalInvestigation_PatientDataSchema, type ClinicalInvestigation_PatientData,
   ClinicalInvestigation_ResidenceDataSchema, type ClinicalInvestigation_ResidenceData,
-  ClinicalInvestigation_EpidemiologicalHistorySchema, type ClinicalInvestigation_EpidemiologicalHistory
+  ClinicalInvestigation_EpidemiologicalHistorySchema, type ClinicalInvestigation_EpidemiologicalHistory,
+  ClinicalInvestigation_ClinicalDataSchema, type ClinicalInvestigation_ClinicalData,
 } from '@/lib/types';
 import { processGeneralData } from '@/ai/flows/process-general-data';
 import { processPatientData } from '@/ai/flows/process-patient-data';
 import { processResidenceData } from '@/ai/flows/process-residence-data';
 import { processEpidemiologicalData } from '@/ai/flows/process-epidemiological-data';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { processClinicalData } from '@/ai/flows/process-clinical-data';
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import InvestigationSection from './investigation-section';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { Info, PlusCircle } from 'lucide-react';
+import { Info, PlusCircle, AlertTriangle } from 'lucide-react';
 import { Textarea } from './ui/textarea';
+import { Separator } from './ui/separator';
+import { Checkbox } from './ui/checkbox';
 
 const formSchema = z.object({
   generalData: ClinicalInvestigation_GeneralDataSchema,
   patientData: ClinicalInvestigation_PatientDataSchema,
   residenceData: ClinicalInvestigation_ResidenceDataSchema,
   epidemiologicalHistory: ClinicalInvestigation_EpidemiologicalHistorySchema,
+  clinicalData: ClinicalInvestigation_ClinicalDataSchema,
 });
 
 type FormValues = z.infer<typeof formSchema>;
+
+const symptomFields: { name: keyof ClinicalInvestigation_ClinicalData, label: string, tooltip: string }[] = [
+  { name: 'sintoma_fiebre', label: 'Fiebre ≤ 7 días', tooltip: 'Síntoma principal del dengue. Si dura menos de 7 días, es compatible con arbovirus agudo.' },
+  { name: 'sintoma_artralgias_mialgias', label: 'Artralgias y mialgias', tooltip: 'Dolores en articulaciones y músculos (“fiebre rompehuesos”).' },
+  { name: 'sintoma_cefalea', label: 'Cefalea', tooltip: 'Dolor de cabeza, frecuente.' },
+  { name: 'sintoma_dolor_ocular_retroocular', label: 'Dolor ocular/retroocular', tooltip: 'Muy característico del dengue.' },
+  { name: 'sintoma_dolor_lumbar_toracico', label: 'Dolor lumbar o torácico', tooltip: 'Síntomas generales del cuadro viral.' },
+  { name: 'sintoma_nauseas', label: 'Náuseas', tooltip: 'Síntomas generales del cuadro viral.' },
+  { name: 'sintoma_vomitos', label: 'Vómitos', tooltip: 'Síntomas generales del cuadro viral.' },
+  { name: 'sintoma_rash_exantema', label: 'Rash o exantema', tooltip: 'Síntomas generales del cuadro viral.' },
+  { name: 'sintoma_prurito', label: 'Prurito', tooltip: 'Síntomas generales del cuadro viral.' },
+  { name: 'sintoma_conjuntivitis_no_purulenta', label: 'Conjuntivitis no purulenta', tooltip: 'Ayuda a diferenciar dengue de otros virus (zika o chikungunya).' },
+  { name: 'sintoma_fotofobia', label: 'Fotofobia', tooltip: 'Ayuda a diferenciar dengue de otros virus (zika o chikungunya).' },
+  { name: 'sintoma_edema_articular', label: 'Edema articular', tooltip: 'Ayuda a diferenciar dengue de otros virus (zika o chikungunya).' },
+];
+
 
 export default function ClinicalInvestigationForm() {
   const [currentSection, setCurrentSection] = useState(0);
@@ -87,7 +108,8 @@ export default function ClinicalInvestigationForm() {
         ano_dengue_anterior: '',
         ano_vacunacion_antiamarilica: '',
         comorbilidades: '',
-      }
+      },
+      clinicalData: {}
     },
   });
 
@@ -173,6 +195,26 @@ export default function ClinicalInvestigationForm() {
     }
   };
 
+  const handleProcessClinicalData = async (transcription: string) => {
+    try {
+      const result = await processClinicalData({ transcription });
+      Object.entries(result).forEach(([key, value]) => {
+        setValue(`clinicalData.${key as keyof ClinicalInvestigation_ClinicalData}`, value);
+      });
+      toast({
+        title: 'Datos procesados',
+        description: 'La IA ha rellenado los campos de Datos Clínicos. Por favor, verifica la información.',
+      });
+    } catch (error) {
+      console.error('Error processing clinical data:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Error de procesamiento',
+        description: 'No se pudieron procesar los datos clínicos con la IA.',
+      });
+    }
+  };
+
 
   const onSubmit = (data: FormValues) => {
     console.log('Form data submitted:', data);
@@ -182,8 +224,8 @@ export default function ClinicalInvestigationForm() {
     });
   };
 
-  const totalSections = 4;
-  const sectionTitles = ["Datos Generales", "Datos del Paciente", "Residencia Actual", "Antecedentes Epidemiológicos"];
+  const totalSections = 5;
+  const sectionTitles = ["Datos Generales", "Datos del Paciente", "Residencia Actual", "Antecedentes Epidemiológicos", "Datos Clínicos"];
 
   const renderTooltip = (text: string) => (
     <TooltipProvider>
@@ -664,7 +706,65 @@ export default function ClinicalInvestigationForm() {
                 </div>
               </InvestigationSection>
             )}
+             {currentSection === 4 && (
+              <InvestigationSection
+                title="Datos Clínicos"
+                description="Dícta o ingresa manualmente los datos clínicos del paciente."
+                onProcessAudio={handleProcessClinicalData}
+              >
+                <div className="space-y-6 pt-4">
+                  <div>
+                    <h4 className="font-medium mb-4">Información General</h4>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                      <FormField control={form.control} name="clinicalData.fecha_inicio_sintomas" render={({ field }) => (<FormItem><div className="flex items-center gap-2"><FormLabel>Fecha de inicio de síntomas</FormLabel>{renderTooltip("Día en que el paciente empezó a sentirse mal.")}</div><FormControl><Input placeholder="YYYY-MM-DD" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                      <FormField control={form.control} name="clinicalData.fecha_toma_primera_muestra" render={({ field }) => (<FormItem><div className="flex items-center gap-2"><FormLabel>Fecha 1ra muestra</FormLabel>{renderTooltip("Día en que se tomó la primera muestra de sangre.")}</div><FormControl><Input placeholder="YYYY-MM-DD" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                      <FormField control={form.control} name="clinicalData.fecha_toma_segunda_muestra" render={({ field }) => (<FormItem><div className="flex items-center gap-2"><FormLabel>Fecha 2da muestra</FormLabel>{renderTooltip("Día en que se toma la segunda muestra de sangre (si aplica).")}</div><FormControl><Input placeholder="YYYY-MM-DD" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                      <FormField control={form.control} name="clinicalData.fecha_evaluacion_medica" render={({ field }) => (<FormItem><div className="flex items-center gap-2"><FormLabel>Fecha evaluación médica</FormLabel>{renderTooltip("Día en que el médico examinó al paciente.")}</div><FormControl><Input placeholder="YYYY-MM-DD" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                    </div>
+                  </div>
 
+                  <Separator />
+
+                  <div>
+                     <div className="mb-4">
+                        <h4 className="font-medium">Signos y Síntomas Frecuentes</h4>
+                        <p className="text-sm text-muted-foreground">Marca los síntomas que presenta el paciente.</p>
+                     </div>
+                     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                        {symptomFields.map((item) => (
+                          <FormField
+                            key={item.name}
+                            control={form.control}
+                            name={`clinicalData.${item.name}`}
+                            render={({ field }) => (
+                              <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                                <FormControl>
+                                  <Checkbox
+                                    checked={field.value}
+                                    onCheckedChange={field.onChange}
+                                  />
+                                </FormControl>
+                                <div className="space-y-1 leading-none">
+                                  <div className="flex items-center gap-2">
+                                     <FormLabel className="font-normal">{item.label}</FormLabel>
+                                     {renderTooltip(item.tooltip)}
+                                  </div>
+                                  {item.name === 'sintoma_fiebre' && (
+                                     <FormDescription className="flex items-center gap-1 text-xs text-orange-600">
+                                        <AlertTriangle className="h-3 w-3" />
+                                        Dato obligatorio
+                                     </FormDescription>
+                                  )}
+                                </div>
+                              </FormItem>
+                            )}
+                          />
+                        ))}
+                     </div>
+                  </div>
+                </div>
+              </InvestigationSection>
+            )}
           </CardContent>
           <CardFooter className="flex justify-between">
             {currentSection > 0 ? (

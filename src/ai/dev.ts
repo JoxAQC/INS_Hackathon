@@ -7,3 +7,4 @@ import '@/ai/flows/process-general-data.ts';
 import '@/ai/flows/process-patient-data.ts';
 import '@/ai/flows/process-residence-data.ts';
 import '@/ai/flows/process-epidemiological-data.ts';
+import '@/ai/flows/process-clinical-data.ts';
