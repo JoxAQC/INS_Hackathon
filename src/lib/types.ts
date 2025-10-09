@@ -19,6 +19,28 @@ export const MedicalRecordSchema = z.object({
 
 export type MedicalRecord = z.infer<typeof MedicalRecordSchema>;
 
+export const HealthInstitutionEnum = z.enum([
+  'MINSA',
+  'EsSalud',
+  'Sanidad PNP',
+  'Sanidad FA',
+  'Privados',
+  'Otro',
+]);
+
+export const ClinicalInvestigation_GeneralDataSchema = z.object({
+    fecha_investigacion: z.string().describe("Fecha en que se inició la investigación (formato YYYY-MM-DD)."),
+    fecha_notificacion: z.string().describe("Fecha en que se reportó el caso (formato YYYY-MM-DD)."),
+    geresa_diresa_disa: z.string().describe("Nombre de la Gerencia o Dirección Regional de Salud (ej: DIRESA Arequipa)."),
+    red: z.string().describe("Red de salud a la que pertenece el establecimiento (ej: Red de Salud Cusco Norte)."),
+    microred: z.string().describe("Subred o agrupación de centros de salud (ej: Micro Red San Jerónimo)."),
+    eess_notificante: z.string().describe("Nombre del establecimiento de salud que reporta (ej: Centro de Salud San Pedro)."),
+    institucion_salud: HealthInstitutionEnum.optional().describe("Institución de salud a la que pertenece."),
+});
+
+export type ClinicalInvestigation_GeneralData = z.infer<typeof ClinicalInvestigation_GeneralDataSchema>;
+
+
 export type DengueCase = {
   id: string;
   patientName: string;
