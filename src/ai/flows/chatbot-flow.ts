@@ -8,17 +8,7 @@
  */
 
 import { ai } from '@/ai/genkit';
-import { z } from 'zod';
-
-export const ChatbotInputSchema = z.object({
-  query: z.string().describe('La pregunta del usuario sobre la aplicación.'),
-});
-export type ChatbotInput = z.infer<typeof ChatbotInputSchema>;
-
-export const ChatbotOutputSchema = z.object({
-  answer: z.string().describe('La respuesta del chatbot a la pregunta del usuario.'),
-});
-export type ChatbotOutput = z.infer<typeof ChatbotOutputSchema>;
+import { ChatbotInputSchema, ChatbotOutputSchema, type ChatbotInput, type ChatbotOutput } from '@/lib/types';
 
 export async function chatbot(input: ChatbotInput): Promise<ChatbotOutput> {
   return chatbotFlow(input);

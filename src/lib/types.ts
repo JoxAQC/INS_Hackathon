@@ -194,3 +194,60 @@ export type DengueCase = {
   age: number;
   medicalRecord?: MedicalRecord;
 };
+
+// Chatbot Schemas
+export const ChatbotInputSchema = z.object({
+  query: z.string().describe('La pregunta del usuario sobre la aplicación.'),
+});
+export type ChatbotInput = z.infer<typeof ChatbotInputSchema>;
+
+export const ChatbotOutputSchema = z.object({
+  answer: z.string().describe('La respuesta del chatbot a la pregunta del usuario.'),
+});
+export type ChatbotOutput = z.infer<typeof ChatbotOutputSchema>;
+
+// AI Driven Severity Alert Schemas
+export const AnalyzeTranscriptionInputSchema = z.object({
+  transcription: z
+    .string()
+    .describe('La transcripción de la entrada de voz sobre el caso de dengue.'),
+});
+export type AnalyzeTranscriptionInput = z.infer<typeof AnalyzeTranscriptionInputSchema>;
+
+export const AnalyzeTranscriptionOutputSchema = z.object({
+  isSevere: z
+    .boolean()
+    .describe(
+      'Indica si la transcripción sugiere un caso grave de dengue basado en palabras clave.'
+    ),
+  alertMessage: z
+    .string()
+    .describe('Un mensaje que indica la gravedad y los posibles síntomas encontrados.'),
+});
+export type AnalyzeTranscriptionOutput = z.infer<typeof AnalyzeTranscriptionOutputSchema>;
+
+
+// Voice Based Case Entry Schemas
+export const RecordDengueCaseInputSchema = z.object({
+  audioDataUri: z
+    .string()
+    .describe(
+      "Audio recording of the Dengue case details, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
+    ),
+});
+export type RecordDengueCaseInput = z.infer<typeof RecordDengueCaseInputSchema>;
+
+export const RecordDengueCaseOutputSchema = z.object({
+  transcription: z.string().describe('The transcribed text from the audio recording.'),
+  medicalRecord: MedicalRecordSchema.optional().describe('The structured medical record extracted from the transcription.'),
+});
+export type RecordDengueCaseOutput = z.infer<typeof RecordDengueCaseOutputSchema>;
+
+
+// Investigation Form Processing Schemas
+export const ProcessDataInputSchema = z.object({
+  transcription: z
+    .string()
+    .describe('La transcripción de la entrada de voz para la sección del formulario.'),
+});
+export type ProcessDataInput = z.infer<typeof ProcessDataInputSchema>;

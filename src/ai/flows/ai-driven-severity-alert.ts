@@ -9,26 +9,8 @@
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import { AnalyzeTranscriptionInputSchema, AnalyzeTranscriptionOutputSchema, type AnalyzeTranscriptionInput, type AnalyzeTranscriptionOutput } from '@/lib/types';
 
-const AnalyzeTranscriptionInputSchema = z.object({
-  transcription: z
-    .string()
-    .describe('La transcripción de la entrada de voz sobre el caso de dengue.'),
-});
-export type AnalyzeTranscriptionInput = z.infer<typeof AnalyzeTranscriptionInputSchema>;
-
-const AnalyzeTranscriptionOutputSchema = z.object({
-  isSevere: z
-    .boolean()
-    .describe(
-      'Indica si la transcripción sugiere un caso grave de dengue basado en palabras clave.'
-    ),
-  alertMessage: z
-    .string()
-    .describe('Un mensaje que indica la gravedad y los posibles síntomas encontrados.'),
-});
-export type AnalyzeTranscriptionOutput = z.infer<typeof AnalyzeTranscriptionOutputSchema>;
 
 export async function analyzeTranscriptionForSeverity(
   input: AnalyzeTranscriptionInput

@@ -10,22 +10,16 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
-import { ClinicalInvestigation_EvolutionSchema } from '@/lib/types';
+import { ClinicalInvestigation_EvolutionSchema, ProcessDataInput, ProcessDataInputSchema } from '@/lib/types';
 
-const ProcessEvolutionDataInputSchema = z.object({
-  transcription: z
-    .string()
-    .describe('La transcripción de la entrada de voz para la sección de evolución y egreso.'),
-});
-export type ProcessEvolutionDataInput = z.infer<typeof ProcessEvolutionDataInputSchema>;
 
-export async function processEvolutionData(input: ProcessEvolutionDataInput): Promise<z.infer<typeof ClinicalInvestigation_EvolutionSchema>> {
+export async function processEvolutionData(input: ProcessDataInput): Promise<z.infer<typeof ClinicalInvestigation_EvolutionSchema>> {
   return processEvolutionDataFlow(input);
 }
 
 const prompt = ai.definePrompt({
   name: 'processEvolutionDataPrompt',
-  input: { schema: ProcessEvolutionDataInputSchema },
+  input: { schema: ProcessDataInputSchema },
   output: { schema: ClinicalInvestigation_EvolutionSchema },
   prompt: `Eres un asistente de IA experto en procesar información para formularios de vigilancia epidemiológica.
   Tu tarea es extraer información estructurada de la transcripción de audio para completar la sección "Evolución de Casos Graves y Egreso".
@@ -43,7 +37,7 @@ const prompt = ai.definePrompt({
 const processEvolutionDataFlow = ai.defineFlow(
   {
     name: 'processEvolutionDataFlow',
-    inputSchema: ProcessEvolutionDataInputSchema,
+    inputSchema: ProcessDataInputSchema,
     outputSchema: ClinicalInvestigation_EvolutionSchema,
   },
   async (input) => {

@@ -9,23 +9,8 @@
  */
 
 import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
-import { MedicalRecordSchema } from '@/lib/types';
+import { MedicalRecordSchema, RecordDengueCaseInputSchema, RecordDengueCaseOutputSchema, type RecordDengueCaseInput, type RecordDengueCaseOutput } from '@/lib/types';
 
-const RecordDengueCaseInputSchema = z.object({
-  audioDataUri: z
-    .string()
-    .describe(
-      "Audio recording of the Dengue case details, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
-    ),
-});
-export type RecordDengueCaseInput = z.infer<typeof RecordDengueCaseInputSchema>;
-
-const RecordDengueCaseOutputSchema = z.object({
-  transcription: z.string().describe('The transcribed text from the audio recording.'),
-  medicalRecord: MedicalRecordSchema.optional().describe('The structured medical record extracted from the transcription.'),
-});
-export type RecordDengueCaseOutput = z.infer<typeof RecordDengueCaseOutputSchema>;
 
 export async function recordDengueCase(input: RecordDengueCaseInput): Promise<RecordDengueCaseOutput> {
   return recordDengueCaseFlow(input);

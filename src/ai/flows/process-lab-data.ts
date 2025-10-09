@@ -10,22 +10,16 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
-import { ClinicalInvestigation_LabExamsSchema } from '@/lib/types';
+import { ClinicalInvestigation_LabExamsSchema, ProcessDataInput, ProcessDataInputSchema } from '@/lib/types';
 
-const ProcessLabDataInputSchema = z.object({
-  transcription: z
-    .string()
-    .describe('La transcripción de la entrada de voz para la sección de exámenes de laboratorio.'),
-});
-export type ProcessLabDataInput = z.infer<typeof ProcessLabDataInputSchema>;
 
-export async function processLabData(input: ProcessLabDataInput): Promise<z.infer<typeof ClinicalInvestigation_LabExamsSchema>> {
+export async function processLabData(input: ProcessDataInput): Promise<z.infer<typeof ClinicalInvestigation_LabExamsSchema>> {
   return processLabDataFlow(input);
 }
 
 const prompt = ai.definePrompt({
   name: 'processLabDataPrompt',
-  input: { schema: ProcessLabDataInputSchema },
+  input: { schema: ProcessDataInputSchema },
   output: { schema: ClinicalInvestigation_LabExamsSchema },
   prompt: `Eres un asistente de IA experto en procesar información para formularios de vigilancia epidemiológica.
   Tu tarea es extraer información estructurada de la transcripción de audio para completar la sección "Exámenes de Laboratorio".
@@ -43,7 +37,7 @@ const prompt = ai.definePrompt({
 const processLabDataFlow = ai.defineFlow(
   {
     name: 'processLabDataFlow',
-    inputSchema: ProcessLabDataInputSchema,
+    inputSchema: ProcessDataInputSchema,
     outputSchema: ClinicalInvestigation_LabExamsSchema,
   },
   async (input) => {

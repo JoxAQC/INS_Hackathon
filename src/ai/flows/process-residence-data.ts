@@ -10,22 +10,16 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
-import { ClinicalInvestigation_ResidenceDataSchema } from '@/lib/types';
+import { ClinicalInvestigation_ResidenceDataSchema, ProcessDataInput, ProcessDataInputSchema } from '@/lib/types';
 
-const ProcessResidenceDataInputSchema = z.object({
-  transcription: z
-    .string()
-    .describe('La transcripción de la entrada de voz para la sección de residencia del paciente.'),
-});
-export type ProcessResidenceDataInput = z.infer<typeof ProcessResidenceDataInputSchema>;
 
-export async function processResidenceData(input: ProcessResidenceDataInput): Promise<z.infer<typeof ClinicalInvestigation_ResidenceDataSchema>> {
+export async function processResidenceData(input: ProcessDataInput): Promise<z.infer<typeof ClinicalInvestigation_ResidenceDataSchema>> {
   return processResidenceDataFlow(input);
 }
 
 const prompt = ai.definePrompt({
   name: 'processResidenceDataPrompt',
-  input: { schema: ProcessResidenceDataInputSchema },
+  input: { schema: ProcessDataInputSchema },
   output: { schema: ClinicalInvestigation_ResidenceDataSchema },
   prompt: `Eres un asistente de IA experto en procesar información para formularios de vigilancia epidemiológica.
   Tu tarea es extraer información estructurada de la transcripción de audio para completar la sección "Residencia Actual del Paciente" de una ficha de investigación.
@@ -41,7 +35,7 @@ const prompt = ai.definePrompt({
 const processResidenceDataFlow = ai.defineFlow(
   {
     name: 'processResidenceDataFlow',
-    inputSchema: ProcessResidenceDataInputSchema,
+    inputSchema: ProcessDataInputSchema,
     outputSchema: ClinicalInvestigation_ResidenceDataSchema,
   },
   async (input) => {

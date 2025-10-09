@@ -10,22 +10,16 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
-import { ClinicalInvestigation_GeneralDataSchema } from '@/lib/types';
+import { ClinicalInvestigation_GeneralDataSchema, ProcessDataInput, ProcessDataInputSchema } from '@/lib/types';
 
-const ProcessGeneralDataInputSchema = z.object({
-  transcription: z
-    .string()
-    .describe('La transcripción de la entrada de voz para la sección de datos generales.'),
-});
-export type ProcessGeneralDataInput = z.infer<typeof ProcessGeneralDataInputSchema>;
 
-export async function processGeneralData(input: ProcessGeneralDataInput): Promise<z.infer<typeof ClinicalInvestigation_GeneralDataSchema>> {
+export async function processGeneralData(input: ProcessDataInput): Promise<z.infer<typeof ClinicalInvestigation_GeneralDataSchema>> {
   return processGeneralDataFlow(input);
 }
 
 const prompt = ai.definePrompt({
   name: 'processGeneralDataPrompt',
-  input: { schema: ProcessGeneralDataInputSchema },
+  input: { schema: ProcessDataInputSchema },
   output: { schema: ClinicalInvestigation_GeneralDataSchema },
   prompt: `Eres un asistente de IA experto en procesar información para formularios de vigilancia epidemiológica.
   Tu tarea es extraer información estructurada de la transcripción de audio para completar la sección "Datos Generales" de una ficha de investigación.
@@ -43,7 +37,7 @@ const prompt = ai.definePrompt({
 const processGeneralDataFlow = ai.defineFlow(
   {
     name: 'processGeneralDataFlow',
-    inputSchema: ProcessGeneralDataInputSchema,
+    inputSchema: ProcessDataInputSchema,
     outputSchema: ClinicalInvestigation_GeneralDataSchema,
   },
   async (input) => {
