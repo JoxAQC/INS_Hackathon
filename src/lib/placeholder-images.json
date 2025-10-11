@@ -5,6 +5,42 @@
       "description": "Un médico examinando a un paciente en una clínica con un fondo borroso y cálido.",
       "imageUrl": "https://images.unsplash.com/photo-1666214277730-e9c7e755e5a3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxkb2N0b3IlMjBwYXRpZW50fGVufDB8fHx8MTc1OTY1OTk5MHww&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "doctor patient"
+    },
+    {
+      "id": "dashboard-banner",
+      "description": "Fondo de banner médico abstracto con iconos de salud y un fondo de degradado azul.",
+      "imageUrl": "https://images.unsplash.com/photo-1579684385127-6ab18a5d7814?w=800&q=80",
+      "imageHint": "medical background"
+    },
+    {
+      "id": "investigation-banner",
+      "description": "Un profesional de la salud escribiendo en un portapapeles en un entorno clínico.",
+      "imageUrl": "https://images.unsplash.com/photo-1584515933487-779824d29309?w=800&q=80",
+      "imageHint": "medical form"
+    },
+    {
+      "id": "notification-banner",
+      "description": "Una imagen de ondas sonoras o un micrófono para representar la entrada de voz.",
+      "imageUrl": "https://images.unsplash.com/photo-1593344484962-796b55d959de?w=800&q=80",
+      "imageHint": "voice recording"
+    },
+    {
+      "id": "cases-banner",
+      "description": "Una imagen de archivos médicos o carpetas para representar el historial de casos.",
+      "imageUrl": "https://images.unsplash.com/photo-1584515933487-779824d29309?w=800&q=80",
+      "imageHint": "medical records"
+    },
+    {
+      "id": "real-time-banner",
+      "description": "Un dashboard con gráficos y datos para representar el monitoreo en tiempo real.",
+      "imageUrl": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&q=80",
+      "imageHint": "data dashboard"
+    },
+    {
+      "id": "profile-banner",
+      "description": "Una imagen genérica de perfil o avatar para la sección de perfil de usuario.",
+      "imageUrl": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&q=80",
+      "imageHint": "user profile"
     }
   ]
 }

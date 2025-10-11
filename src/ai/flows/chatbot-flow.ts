@@ -27,6 +27,7 @@ La aplicación tiene varias secciones principales:
 - Ficha de Investigación: /dashboard/investigation
 - Ficha de Notificación: /dashboard/notification
 - Historial de Casos: /dashboard/cases
+- Dashboard en Tiempo Real: /dashboard/real-time
 - Perfil: /dashboard/profile
 
 Reglas de respuesta:
@@ -42,6 +43,7 @@ Responde la pregunta del usuario ('query') basándote en el contexto de la pági
   - Para '/dashboard/investigation', da la bienvenida y explica que aquí se llena la ficha de investigación por voz o manualmente, y que los íconos (i) dan más detalles.
   - Para '/dashboard/notification', da la bienvenida y explica que aquí se registran casos rápidamente por voz o manualmente.
   - Para '/dashboard/cases', da la bienvenida y explica que esta página sirve para ver, buscar y filtrar casos.
+  - Para '/dashboard/real-time', da la bienvenida y explica que aquí se podrá visualizar data en tiempo real sobre los casos de Dengue.
   - Para '/dashboard/profile', da la bienvenida y explica que aquí puede ver y editar su información de perfil.
   - Para '/dashboard', da un saludo general de bienvenida a la plataforma.
 - Si la pregunta NO es un saludo, respóndela basándote en el contexto general de la aplicación y la pregunta específica.

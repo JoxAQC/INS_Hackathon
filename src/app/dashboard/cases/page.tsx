@@ -16,6 +16,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { User, Calendar, Stethoscope, FlaskConical, AlertTriangle, Search, FileText } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import Chatbot from '@/components/chatbot';
+import Image from 'next/image';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 
 export default function CasesPage() {
@@ -24,6 +26,8 @@ export default function CasesPage() {
   const [filterSeverity, setFilterSeverity] = useState<CaseSeverity | 'all'>('all');
   const [selectedCase, setSelectedCase] = useState<DengueCase | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+
+  const pageImage = PlaceHolderImages.find(img => img.id === 'cases-banner');
 
   const filteredCases = useMemo(() => {
     return cases
@@ -82,13 +86,27 @@ export default function CasesPage() {
 
 
   return (
-    <div className="flex flex-col h-full relative">
-      <header className="mb-6">
-        <h1 className="text-3xl font-bold tracking-tight">Historial de Casos</h1>
-        <p className="text-muted-foreground">Revisa, gestiona y actualiza los registros de casos de Dengue.</p>
-      </header>
+    <div className="flex flex-col h-full relative py-8 space-y-8">
+      {pageImage && (
+        <Card className="relative overflow-hidden bg-gradient-to-r from-purple-600 to-indigo-500 text-white shadow-lg h-48">
+          <Image 
+              src={pageImage.imageUrl} 
+              alt={pageImage.description}
+              layout="fill"
+              objectFit="cover"
+              className="opacity-20"
+              data-ai-hint={pageImage.imageHint}
+          />
+          <div className="relative p-8 md:p-12">
+              <h1 className="text-4xl font-bold tracking-tight">Historial de Casos</h1>
+              <p className="mt-4 text-lg max-w-3xl">
+                Revisa, gestiona y actualiza los registros de casos de Dengue.
+              </p>
+          </div>
+        </Card>
+      )}
       
-      <div className="flex flex-col sm:flex-row gap-4 mb-6">
+      <div className="flex flex-col sm:flex-row gap-4">
         <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input

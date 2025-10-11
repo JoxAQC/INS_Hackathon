@@ -10,10 +10,13 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useToast } from '@/hooks/use-toast';
 import { User, Mail, Phone, Briefcase, Save, Camera, Activity } from 'lucide-react';
 import Chatbot from '@/components/chatbot';
+import Image from 'next/image';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 export default function ProfilePage() {
   const { toast } = useToast();
   const [isEditing, setIsEditing] = useState(false);
+  const pageImage = PlaceHolderImages.find(img => img.id === 'profile-banner');
 
   // Mock user data
   const [userData, setUserData] = useState({
@@ -39,11 +42,29 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto py-8 relative">
+    <div className="w-full max-w-5xl mx-auto py-8 relative space-y-8">
+       {pageImage && (
+        <Card className="relative overflow-hidden bg-gradient-to-r from-gray-600 to-slate-500 text-white shadow-lg h-48">
+          <Image 
+              src={pageImage.imageUrl} 
+              alt={pageImage.description}
+              layout="fill"
+              objectFit="cover"
+              className="opacity-20"
+              data-ai-hint={pageImage.imageHint}
+          />
+          <div className="relative p-8 md:p-12">
+              <h1 className="text-4xl font-bold tracking-tight">Perfil de Usuario</h1>
+              <p className="mt-4 text-lg max-w-3xl">
+                Visualiza y actualiza tu información personal y profesional.
+              </p>
+          </div>
+        </Card>
+      )}
       <Card className="shadow-lg">
-        <CardHeader className="text-center">
-          <div className="relative w-32 h-32 mx-auto">
-            <Avatar className="w-32 h-32 border-4 border-primary">
+        <CardHeader className="text-center pt-12">
+          <div className="relative w-32 h-32 mx-auto -mt-24">
+            <Avatar className="w-32 h-32 border-4 border-background shadow-lg">
               <AvatarImage src={userData.avatar} alt="Foto de perfil" />
               <AvatarFallback className="text-4xl">
                 {userData.name.split(' ').map(n => n[0]).join('')}
